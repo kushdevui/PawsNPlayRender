@@ -8,6 +8,7 @@ import { PanResponder, Platform, View, type LayoutChangeEvent, type ViewStyle } 
 import type { SignatureData } from '@/api/types';
 import { makeStyles, useTheme } from '@/theme';
 import { AppText } from './AppText';
+import { RequiredStar } from './RequiredMark';
 import { Button } from './Button';
 import { StrokeRenderer } from './SignatureView';
 
@@ -132,7 +133,7 @@ export function SignaturePad({
         {!!label && (
           <AppText variant="body" style={styles.flex}>
             {label}
-            {required && <AppText variant="bodyStrong" color="primaryText">{' *'}</AppText>}
+            {required && <RequiredStar />}
           </AppText>
         )}
         <Button

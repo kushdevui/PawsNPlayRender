@@ -1,7 +1,7 @@
 // Static parts of the Know Your Dog page: the hero above the form and the thank-you view after sending
 // (which points on to step 3, the drop-off checklist).
 import { View } from 'react-native';
-import { AppText, Button, Icon, Logo } from '@/components/common';
+import { AppText, Button, Icon, Logo, RequiredNote } from '@/components/common';
 import { NextStep } from '@/features/public/PublicSteps';
 import { makeStyles, useTheme } from '@/theme';
 import { kydIntro, kydText } from './kydData';
@@ -21,6 +21,7 @@ export function KydHero({ wide }: { wide: boolean }) {
       <View style={styles.pill}>
         <AppText variant="label" color="primaryText">{kydIntro.pill}</AppText>
       </View>
+      <RequiredNote />
     </View>
   );
 }

@@ -22,6 +22,7 @@ export { MonthSwitcher } from './MonthSwitcher';
 export { NumberStepper } from './NumberStepper';
 export { PickerField } from './PickerField';
 export { ProgressBar } from './ProgressBar';
+export { RequiredNote, RequiredStar } from './RequiredMark';
 export { Screen } from './Screen';
 export { SearchBar } from './SearchBar';
 export { SectionHeader } from './SectionHeader';

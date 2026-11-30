@@ -1,6 +1,6 @@
 // Field renderers for the Know Your Dog form. Each gets its definition from kydData and its value from the form state.
 import { View } from 'react-native';
-import { AppText, CheckboxField, Chip, DateField, TextInput } from '@/components/common';
+import { AppText, CheckboxField, Chip, DateField, RequiredStar, TextInput } from '@/components/common';
 import { makeStyles } from '@/theme';
 import { toDateKey } from '@/utils/date';
 import type { ChoiceFieldDef, ConfirmFieldDef, DateFieldDef, TextFieldDef } from './kydData';
@@ -12,7 +12,7 @@ export function FieldLabel({ label, hint, required }: { label: string; hint?: st
     <View style={styles.label}>
       <AppText variant="body">
         {label}
-        {required && <AppText variant="bodyStrong" color="primaryText">{' *'}</AppText>}
+        {required && <RequiredStar />}
       </AppText>
       {!!hint && <AppText variant="caption">{hint}</AppText>}
     </View>
@@ -65,7 +65,7 @@ export function KydChoiceField({ field, value, error, onChange }: { field: Choic
 export function KydDateField({ field, value, error, onChange }: { field: DateFieldDef; value: string; error?: string; onChange: (v: string) => void }) {
   return (
     <DateField
-      label={field.label}
+      label={field.required ? `${field.label} *` : field.label}
       value={value || null}
       onChange={onChange}
       maxDate={toDateKey(new Date())}
@@ -76,7 +76,14 @@ export function KydDateField({ field, value, error, onChange }: { field: DateFie
 }
 
 export function KydConfirmField({ field, value, error, onChange }: { field: ConfirmFieldDef; value: boolean; error?: string; onChange: (v: boolean) => void }) {
-  return <CheckboxField label={field.label} value={value} onChange={onChange} error={error} />;
+  return (
+    <CheckboxField label={field.label} value={value} onChange={onChange} error={error}>
+      <AppText variant="bodyStrong">
+        {field.label}
+        <RequiredStar />
+      </AppText>
+    </CheckboxField>
+  );
 }
 
 const useStyles = makeStyles((t) => ({

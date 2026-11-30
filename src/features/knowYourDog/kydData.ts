@@ -202,7 +202,6 @@ export const kydSections: KydSection[] = [
         label: 'I confirm that everything above is complete and true to the best of my knowledge.',
         required: 'Please tick to confirm.',
       },
-      text('signName', 'Your name', 100, { required: 'Please type your name.', half: true, autoComplete: 'name' }),
       date('signDate', 'Date', { half: true }),
     ],
   },

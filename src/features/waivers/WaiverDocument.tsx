@@ -1,7 +1,7 @@
 // The waiver text (title, intro, Part A / Part B sections) with each consent tick placed after the text it confirms.
 import { View, useWindowDimensions } from 'react-native';
 import type { WaiverContent, WaiverPart } from '@/api/types';
-import { AppText, Logo } from '@/components/common';
+import { AppText, Logo, RequiredNote } from '@/components/common';
 import { StepPill } from '@/features/public/PublicSteps';
 import { makeStyles, useTheme } from '@/theme';
 import { ConsentCheck, RichText, WaiverBlockView, type ConsentProps } from './WaiverBlocks';
@@ -64,6 +64,7 @@ export function WaiverDocument({ content, layout, c }: { content: WaiverContent;
           </View>
         ))}
         <StepPill n={1} />
+        <RequiredNote text="Everything marked * is needed to sign." />
         {!!content.version && <AppText variant="caption">Version {content.version}</AppText>}
       </View>
       {content.parts.map((part, i) => (

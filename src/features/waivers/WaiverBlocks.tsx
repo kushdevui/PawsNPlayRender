@@ -3,7 +3,7 @@
 import type { ComponentRef, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { WaiverBlock, WaiverConsentDef } from '@/api/types';
-import { AppText, Badge, CheckboxField, Icon } from '@/components/common';
+import { AppText, Badge, CheckboxField, Icon, RequiredStar } from '@/components/common';
 import { parseInline } from '@/features/faqs/faqText';
 import { makeStyles, useTheme, type TypographyVariant } from '@/theme';
 
@@ -32,7 +32,7 @@ export function RichText({ source, variant = 'body', italic, color, align }: { s
 }
 
 /**
- * A consent tick (label from the API). Optional ones get an "Optional" badge. A multi-line label (e.g. acceptRisks:
+ * A consent tick (label from the API). Required ones end with a red *; optional ones get an "Optional" badge. A multi-line label (e.g. acceptRisks:
  * intro, "• " bullets, closing paragraph) repeats the section right above it, so the box shows the short label and
  * points to that section; the full label stays the accessibility label and is what the server stores.
  */
@@ -41,14 +41,26 @@ export function ConsentCheck({ consentKey, c, children }: { consentKey: string; 
   const def = c.defs[consentKey];
   if (!def) return null;
   const long = def.label.includes('\n');
-  const content =
-    children ??
-    (long ? (
-      <View>
-        <AppText variant="bodyStrong">{def.shortLabel || def.label.split('\n')[0]}</AppText>
-        <AppText variant="caption">By ticking, you agree to the full text of the section above.</AppText>
-      </View>
-    ) : undefined);
+  const star = def.required ? <RequiredStar /> : null;
+  const content = children ? (
+    <View style={styles.withStar}>
+      <View style={styles.flex}>{children}</View>
+      {star}
+    </View>
+  ) : long ? (
+    <View>
+      <AppText variant="bodyStrong">
+        {def.shortLabel || def.label.split('\n')[0]}
+        {star}
+      </AppText>
+      <AppText variant="caption">By ticking, you agree to the full text of the section above.</AppText>
+    </View>
+  ) : (
+    <AppText variant="bodyStrong">
+      {def.label}
+      {star}
+    </AppText>
+  );
   return (
     <View ref={c.fieldRef(consentKey)} collapsable={false} style={[styles.consent, !!c.errors[consentKey] && styles.consentError]}>
       <CheckboxField
@@ -196,6 +208,7 @@ export function WaiverBlockView({ block, at, cardIndex, numberedKeys, afterItem,
 
 const useStyles = makeStyles((t) => ({
   flex: { flex: 1 },
+  withStar: { flexDirection: 'row', alignItems: 'flex-start' },
   bold: { fontWeight: t.fontWeight.bold },
   italic: { fontStyle: 'italic' },
   box: { alignSelf: 'stretch', borderRadius: t.radius.lg, padding: t.spacing.lg, gap: t.spacing.sm },
