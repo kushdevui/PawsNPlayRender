@@ -9,6 +9,7 @@ import type { SignatureData, WaiverReceipt } from '@/api/types';
 import { AppText, Button, InlineAlert, Screen, StateView, TextInput } from '@/components/common';
 import { useLeaveWarning } from '@/features/knowYourDog/hooks';
 import { PublicHeader } from '@/features/public/PublicHeader';
+import { InstagramCard } from '@/features/public/PublicSteps';
 import { WaiverDocument } from '@/features/waivers/WaiverDocument';
 import { WaiverDone } from '@/features/waivers/WaiverDone';
 import { WaiverSignCard } from '@/features/waivers/WaiverSignCard';
@@ -191,6 +192,8 @@ export default function WaiverScreen() {
                   />
                 )}
               </View>
+
+              <InstagramCard />
             </>
           )}
 

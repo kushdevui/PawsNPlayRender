@@ -2,6 +2,7 @@
 import { View, useWindowDimensions } from 'react-native';
 import type { WaiverContent, WaiverPart } from '@/api/types';
 import { AppText, Logo } from '@/components/common';
+import { StepPill } from '@/features/public/PublicSteps';
 import { makeStyles, useTheme } from '@/theme';
 import { ConsentCheck, RichText, WaiverBlockView, type ConsentProps } from './WaiverBlocks';
 import type { WaiverLayout } from './waiverLayout';
@@ -62,6 +63,7 @@ export function WaiverDocument({ content, layout, c }: { content: WaiverContent;
             <RichText source={p} variant={i === 0 ? 'subheading' : 'body'} align="center" />
           </View>
         ))}
+        <StepPill n={1} />
         {!!content.version && <AppText variant="caption">Version {content.version}</AppText>}
       </View>
       {content.parts.map((part, i) => (

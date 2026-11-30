@@ -92,17 +92,17 @@ export const kydSections: KydSection[] = [
       text('dogName', "Dog's name", 60, { required: "Please enter your dog's name.", half: true }),
       text('breed', 'Breed', 60, { required: 'Please enter the breed (or Indie / mixed).', placeholder: 'e.g. Labrador, or Indie / mixed', half: true }),
       text('age', 'Age', 40, { required: "Please enter your dog's age.", placeholder: 'e.g. 3 years', half: true }),
-      text('weight', 'Approximate weight', 40, { placeholder: 'e.g. 18 kg', half: true }),
       choice('sex', 'Sex', [{ value: 'male', label: 'Male' }, { value: 'female', label: 'Female' }], { required: 'Please choose one.' }),
       choice('sterilised', 'Sterilised?', YES_NO, { required: 'Please choose one.' }),
       // Shown only for unsterilised females (see isFieldVisible).
       text('heatInfo', 'If female and not sterilised: date of last heat, and is she due during this stay?', 500, { multiline: true }),
+      text('weight', 'Approximate weight', 40, { placeholder: 'e.g. 18 kg' }),
     ],
   },
   {
     n: 3,
     title: 'Health',
-    note: 'Please also send us a photo or PDF of the **vaccination and deworming record** below.',
+    note: 'Please also send us a photo or PDF of the **vaccination and deworming record**.',
     fields: [
       date('rabiesDate', 'Date of last anti-rabies vaccination', { half: true }),
       date('comboVaccineDate', 'Date of last combined vaccination', { hint: '7-in-1 or similar', half: true }),
@@ -175,7 +175,7 @@ export const kydSections: KydSection[] = [
   {
     n: 8,
     title: 'Your requests for this stay',
-    note: 'Anything marked **extra** is charged on top of the boarding rate.',
+    note: 'These match the lines in italics in the Boarding Consent & Waiver. Anything marked **extra** is charged on top of the boarding rate.',
     fields: [
       text('trialVisit', 'Has your dog done a trial visit with us? If not, would you like to book one before the stay?', 300, {
         multiline: true,
@@ -202,6 +202,7 @@ export const kydSections: KydSection[] = [
         label: 'I confirm that everything above is complete and true to the best of my knowledge.',
         required: 'Please tick to confirm.',
       },
+      text('signName', 'Your name', 100, { required: 'Please type your name.', half: true, autoComplete: 'name' }),
       date('signDate', 'Date', { half: true }),
     ],
   },
@@ -213,7 +214,7 @@ export const kydIntro = {
     'This is step two of confirming your booking, after the Boarding Consent & Waiver. Please fill it once for each dog. It takes about five minutes.',
     'The more we know about your dog, the better we can plan their room, their playmates and their day, and the lower the chance of an accident. There are no wrong answers, and nothing here will get your dog turned away without a conversation first.',
   ],
-  pill: 'About 5 minutes',
+  pill: 'Step 2 of 3 · About 5 minutes',
 };
 
 export const kydText = {

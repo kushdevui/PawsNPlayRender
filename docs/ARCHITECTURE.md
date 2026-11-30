@@ -127,6 +127,8 @@ flowchart LR
 app/                         Expo Router routes
   _layout.tsx                ThemeProvider, QueryClient, session bootstrap
   index.tsx                  redirect to /login or role home
+  welcome.tsx                PUBLIC intro (/welcome): the three steps before a stay (waiver, questionnaire, checklist)
+  checklist.tsx              PUBLIC drop-off checklist (/checklist), step 3 - nothing submitted, ticks kept on the device
   faqs.tsx                   PUBLIC FAQ page (/faqs) - no RoleGate, works logged out (phone + web)
   know-your-dog.tsx          PUBLIC "Know Your Dog" questionnaire (/know-your-dog) - no RoleGate, posts to POST /questionnaires
   waiver.tsx                 PUBLIC "Boarding Consent & Waiver" (/waiver) - no RoleGate, text from GET /waivers/current, POST /waivers
@@ -282,6 +284,8 @@ Full contract: `docs/api-contract.md` and `mock/endpoints.json`. Envelopes: `{ d
 ## 9. Screens (Phase 1)
 | Screen | Route | Purpose |
 |---|---|---|
+| Welcome (public) | `/welcome` | no login needed (phone + web, pawsnplaywithme.com/welcome): "Three quick steps before your dog's stay" - step cards with time and button: 1 waiver (`/waiver`), 2 Know Your Dog (`/know-your-dog`), 3 drop-off checklist (`/checklist`); WhatsApp help line (a link when `EXPO_PUBLIC_WHATSAPP_NUMBER` is set at build time). Content in `src/features/public/steps.ts` |
+| Drop-off checklist (public) | `/checklist` | step 3: items to tick (before you leave, what to pack, at drop-off), progress, nothing submitted (ticks kept in the browser on web). Draft items restate waiver rules - `src/features/public/checklistData.ts` |
 | FAQs (public) | `/faqs` | no login needed (phone + web, served at pawsnplaywithme.com/faqs): quick facts, search, topic chips, collapsible questions; links to `/know-your-dog` |
 | Know Your Dog (public) | `/know-your-dog` | no login needed (phone + web, pawsnplaywithme.com/know-your-dog): 9-section questionnaire per dog, following the Nov 2026 PDF (owner + emergency contact, dog, health + record files, food, with other dogs and people, triggers and quirks, routine, your requests for this stay, confirm), progress bar, inline errors; `POST /questionnaires` (multipart); thank-you view |
 | Boarding waiver (public) | `/waiver?questionnaire=<id>` | no login needed (phone + web, pawsnplaywithme.com/waiver): the signed legal document. Text and consents come from `GET /waivers/current` (server-versioned; rendered from blocks in the PDF's style: soft cards, italic notes, Part A / Part B pills, rate card). Each consent tick sits after the text it confirms (`waiverLayout.ts`: confirm1..7 on the numbered list, acceptRisks, vetAuthorisation, acceptOtherTerms); "Your signature" card: name, dog, phone, today's date, photos opt-out, final agreement, signature pad (`SignaturePad`, PanResponder, no extra library), typed name = parent's name. Inline errors + scroll to first; one `POST /waivers`; 409 -> "Reload the waiver"; thank-you view with signed time and reference |

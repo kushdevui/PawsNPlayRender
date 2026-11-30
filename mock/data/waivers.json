@@ -1,13 +1,13 @@
 {
   "current": {
-    "version": "2026-11",
-    "contentHash": "mock-2026-11-0001",
+    "version": "2026-11-30",
+    "contentHash": "mock-2026-11-30-0001",
     "content": {
-      "version": "2026-11",
+      "version": "2026-11-30",
       "title": "Paws N Play: Boarding Consent & Waiver",
       "intro": [
         "Please read this before your dog’s first stay with us. It takes about five minutes.",
-        "Part A explains how Paws N Play works and what you can expect. Part B is what you confirm and agree to when you sign. Paws N Play is run by Five Tails Collective LLP, called “we” and “us” below."
+        "Part A explains how Paws N Play works and what you can expect. Part B is what you confirm and agree to when you sign."
       ],
       "parts": [
         {
@@ -66,7 +66,8 @@
             {
               "type": "card",
               "title": "Grooming.",
-              "text": "A basic bath and dry is available at **₹750**. We do not do haircuts. Please add it when you book."
+              "text": "A basic bath and dry is available at **₹750**. We do not do haircuts.",
+              "note": "If you’d like one, please add it when you book."
             }
           ]
         },
@@ -238,7 +239,7 @@
                 "**Photos and videos.** We may use photos and videos of your dog on our Instagram and WhatsApp. Tell us if you would prefer we didn’t.",
                 "**Belongings.** Please label anything you send. We look after it, but in a group setting we cannot be responsible for toys, beds, collars or bowls that get lost or chewed.",
                 "**Your details.** We use your contact details and your dog’s records only to care for your dog and to stay in touch with you.",
-                "**Payment and cancellation.** These follow our rate card and booking terms, shared separately."
+                "**Payment and cancellation.** Payment follows our rate card, shared separately. Once a booking has been paid for, it cannot be refunded. If an emergency comes up, we can move your stay to different dates within three months of the original dates, subject to availability."
               ]
             },
             {

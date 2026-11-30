@@ -1,7 +1,8 @@
-// Thank-you view after the waiver is signed: signed date/time.
+// Thank-you view after the waiver is signed: signed date/time, then step 2 (Know Your Dog) and the Instagram card.
 import { View } from 'react-native';
 import type { WaiverReceipt } from '@/api/types';
 import { AppText, Icon } from '@/components/common';
+import { InstagramCard, NextStep } from '@/features/public/PublicSteps';
 import { makeStyles, useTheme } from '@/theme';
 import { formatDateLong, formatTime } from '@/utils/date';
 import { waiverText } from './waiverText';
@@ -25,6 +26,8 @@ export function WaiverDone({ receipt, dogName }: { receipt: WaiverReceipt; dogNa
         )}
         {!!receipt.version && <AppText variant="caption" align="center">Waiver version {receipt.version}</AppText>}
       </View>
+      <NextStep after={1} />
+      <InstagramCard />
     </View>
   );
 }

@@ -1,6 +1,8 @@
-// Static parts of the Know Your Dog page: the hero above the form and the thank-you view after sending.
+// Static parts of the Know Your Dog page: the hero above the form and the thank-you view after sending
+// (which points on to step 3, the drop-off checklist).
 import { View } from 'react-native';
 import { AppText, Button, Icon, Logo } from '@/components/common';
+import { NextStep } from '@/features/public/PublicSteps';
 import { makeStyles, useTheme } from '@/theme';
 import { kydIntro, kydText } from './kydData';
 
@@ -36,6 +38,7 @@ export function KydDone({ dogName, onAnother }: { dogName: string; onAnother: ()
       <View style={styles.actions}>
         <Button title={kydText.another} variant="outline" onPress={onAnother} icon="paw" />
       </View>
+      <NextStep after={2} />
     </View>
   );
 }
