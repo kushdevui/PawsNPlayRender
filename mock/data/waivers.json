@@ -1,7 +1,7 @@
 {
   "current": {
     "version": "2026-11-30",
-    "contentHash": "mock-2026-11-30-0001",
+    "contentHash": "mock-2026-11-30-0002",
     "content": {
       "version": "2026-11-30",
       "title": "Paws N Play: Boarding Consent & Waiver",
@@ -79,7 +79,8 @@
             {
               "type": "card",
               "title": "Trial visit, strongly recommended.",
-              "text": "Before a first overnight stay, bring your dog for one visit of 3 to 4 hours so they get to know the space, the staff and the other dogs. Booking ahead leaves time for this. Regular guests don’t need one."
+              "text": "Before a first overnight stay, bring your dog for one visit of 3 to 4 hours so they get to know the space, the staff and the other dogs. Booking ahead leaves time for this. Regular guests don’t need one.",
+              "note": "Trial visits are charged as per our rate card: ₹400 for a half day (up to 4 hours) or ₹750 for a full day (up to 9 hours)."
             },
             {
               "type": "card",
@@ -89,7 +90,7 @@
             {
               "type": "card",
               "title": "Deworming.",
-              "text": "Your dog should have been dewormed within the last month, ideally at least a week before the stay. Dogs here are on grass most of the day."
+              "text": "Your dog should have been dewormed within the last three months. Dogs here are on grass most of the day."
             },
             {
               "type": "card",
@@ -159,7 +160,7 @@
               "items": [
                 "I am the dog’s pet parent, or I am authorised by the pet parent to make decisions about the dog, and I am over 18.",
                 "My dog’s vaccinations are up to date and I have shared the record with Paws N Play.",
-                "My dog has been dewormed within the last month.",
+                "My dog has been dewormed within the last three months.",
                 "To my knowledge, my dog is free of ticks and fleas and has shown no signs of illness in the past seven days.",
                 "My dog is not in heat, and I have told Paws N Play whether my dog is sterilised.",
                 "I have told Paws N Play in writing about my dog’s allergies, diet, medication, medical conditions and behaviour, including any history of biting or fighting. The Know Your Dog questionnaire I filled is complete and true, and I will tell Paws N Play if anything changes before a later stay.",
@@ -291,8 +292,8 @@
       },
       {
         "key": "confirm3",
-        "label": "My dog has been dewormed within the last month.",
-        "shortLabel": "Dewormed within the last month",
+        "label": "My dog has been dewormed within the last three months.",
+        "shortLabel": "Dewormed within the last three months",
         "required": true
       },
       {

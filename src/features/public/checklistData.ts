@@ -35,7 +35,7 @@ export const checklistSections: ChecklistSection[] = [
       // Waiver, Part A: Heat
       { id: 'heat', text: 'Your dog is not in heat', hint: 'We do not take female dogs who are in heat.' },
       // Waiver, Part A: Vaccinations / Deworming
-      { id: 'records', text: 'We have a copy of the vaccination and deworming record', hint: 'Dewormed within the last month, ideally at least a week before the stay.' },
+      { id: 'records', text: 'We have a copy of the vaccination and deworming record', hint: 'Dewormed within the last three months.' },
       // Steps 1 and 2
       { id: 'forms', text: 'The consent form is signed and the Know Your Dog questionnaire is sent' },
     ],
