@@ -128,7 +128,7 @@ app/                         Expo Router routes
   _layout.tsx                ThemeProvider, QueryClient, session bootstrap
   index.tsx                  redirect to /login or role home
   welcome.tsx                PUBLIC intro (/welcome): the three steps before a stay (waiver, questionnaire, checklist)
-  checklist.tsx              PUBLIC drop-off checklist (/checklist), step 3 - nothing submitted, ticks kept on the device
+  checklist.tsx              PUBLIC drop-off checklist (/checklist), step 3 - name, dog, phone + ticks, sent with POST /checklists
   faqs.tsx                   PUBLIC FAQ page (/faqs) - no RoleGate, works logged out (phone + web)
   know-your-dog.tsx          PUBLIC "Know Your Dog" questionnaire (/know-your-dog) - no RoleGate, posts to POST /questionnaires
   waiver.tsx                 PUBLIC "Boarding Consent & Waiver" (/waiver) - no RoleGate, text from GET /waivers/current, POST /waivers
@@ -141,6 +141,7 @@ app/                         Expo Router routes
     settings                 boarding settings
     forms/index, forms/[id]  Know Your Dog submissions (list + detail; opened from the dashboard card)
     waivers/index, waivers/[id]  signed boarding waivers (list + detail; opened from the dashboard card)
+    checklists/index, checklists/[id]  drop-off checklists (list + read-only detail, Mark reviewed; dashboard card)
   user/, staff/              placeholders (Phase 2+)
 src/
   api/                       client.ts, types.ts, endpoints/, mock/ (adapter, routes, db)
@@ -285,7 +286,7 @@ Full contract: `docs/api-contract.md` and `mock/endpoints.json`. Envelopes: `{ d
 | Screen | Route | Purpose |
 |---|---|---|
 | Welcome (public) | `/welcome` | no login needed (phone + web, pawsnplaywithme.com/welcome): "Three quick steps before your dog's stay" - step cards with time and button: 1 waiver (`/waiver`), 2 Know Your Dog (`/know-your-dog`), 3 drop-off checklist (`/checklist`); WhatsApp help line (a link when `EXPO_PUBLIC_WHATSAPP_NUMBER` is set at build time). Content in `src/features/public/steps.ts` |
-| Drop-off checklist (public) | `/checklist` | step 3: items to tick (before you leave, what to pack, at drop-off), progress, nothing submitted (ticks kept in the browser on web). Draft items restate waiver rules - `src/features/public/checklistData.ts` |
+| Drop-off checklist (public) | `/checklist` | step 3: "About you" (name, dog's name, phone - required, red *), items to tick (paperwork, your dog today, what you are sending, confirm at drop-off), progress, **Send to Paws N' Play** -> `POST /checklists` with every line and its tick (at least one tick; honeypot on web); thank-you view. Ticks are kept in the browser on web until sent. Items in `src/features/public/checklistData.ts` |
 | FAQs (public) | `/faqs` | no login needed (phone + web, served at pawsnplaywithme.com/faqs): quick facts, search, topic chips, collapsible questions; links to `/know-your-dog` |
 | Know Your Dog (public) | `/know-your-dog` | no login needed (phone + web, pawsnplaywithme.com/know-your-dog): 9-section questionnaire per dog, following the Nov 2026 PDF (owner + emergency contact, dog, health + record files, food, with other dogs and people, triggers and quirks, routine, your requests for this stay, confirm), progress bar, inline errors; `POST /questionnaires` (multipart); thank-you view |
 | Boarding waiver (public) | `/waiver?questionnaire=<id>` | no login needed (phone + web, pawsnplaywithme.com/waiver): the signed legal document. Text and consents come from `GET /waivers/current` (server-versioned; rendered from blocks in the PDF's style: soft cards, italic notes, Part A / Part B pills, rate card). Each consent tick sits after the text it confirms (`waiverLayout.ts`: confirm1..7 on the numbered list, acceptRisks, vetAuthorisation, acceptOtherTerms); "Your signature" card: name, dog, phone, today's date, photos opt-out, final agreement, signature pad (`SignaturePad`, PanResponder, no extra library), typed name = parent's name. Inline errors + scroll to first; one `POST /waivers`; 409 -> "Reload the waiver"; thank-you view with signed time and reference |
@@ -295,6 +296,8 @@ Full contract: `docs/api-contract.md` and `mock/endpoints.json`. Envelopes: `{ d
 | Form detail | `/admin/forms/[id]` | **read-only** (filled by the dog parent): contact (call / WhatsApp), safety flags, record files, **every question** in the form's 9 sections with its answer or "Not answered" (labels from `kydData`), earlier-form answers under "Earlier form answers"; one call `GET /questionnaires/:id`; header (top right): **Mark reviewed** (admin, `forms.manage`) or a "Reviewed" tick |
 | Signed waivers | `/admin/waivers` | dashboard card "Signed waivers" (count signed in the last 7 days); list newest first, search (parent/dog/phone), "No photos" badge; `GET /waivers` (`waivers.view`: admin, staff) |
 | Waiver detail | `/admin/waivers/[id]` | signer + call/WhatsApp, signed time, version, photos opt-out banner, every consent with ✓ and its exact label, drawn signature (`SignatureView`), typed name, "Open printable copy" (`GET /waivers/:id/document?token=` in the browser), linked Know Your Dog form, linked dog (open / link / change / unlink - `PATCH`, admin, `waivers.manage`) |
+| Drop-off checklists | `/admin/checklists` | dashboard card "Drop-off checklists" (count of new); list newest first, chips New / Reviewed / All, search (dog/parent/phone), ticked count; `GET /checklists` (admin, staff) |
+| Checklist detail | `/admin/checklists/[id]` | read-only: parent + call/WhatsApp, sent time, "x items not ticked" banner, every line grouped by section with ticked / not ticked; one call `GET /checklists/:id`; **Mark reviewed** top right (`PATCH {status:'reviewed'}`, `forms.manage`), "Reviewed by" after |
 | Bookings | `/admin/bookings` | month switcher, dog filter (all-time history), date filter, status chips, + New booking |
 | Billing | `/admin/billing` | period (this/next/last week, month, custom): expected/received/due, collected, outstanding, due/paid list |
 | Boarding settings | `/admin/settings` | capacity, price per night, default times |

@@ -283,6 +283,58 @@ export interface QuestionnaireUpdate {
   dogId?: string | null;
 }
 
+// ---------- Drop-off checklists (step 3, BACKEND_API_SPEC §7.14) ----------
+export type ChecklistStatus = 'new' | 'reviewed';
+
+/** One line of the list as the dog parent saw it (text kept so old records stay readable). */
+export interface ChecklistLine {
+  id: string;
+  section: string;
+  text: string;
+  checked: boolean;
+}
+
+/** POST /checklists (public). `website` is the honeypot and stays empty. */
+export interface ChecklistSubmission {
+  parentName: string;
+  dogName: string;
+  phone: string;
+  items: ChecklistLine[];
+  website: string;
+}
+
+export interface ChecklistReceipt {
+  id: string;
+  createdAt: string;
+}
+
+/** Row in GET /checklists (newest first). */
+export interface ChecklistListItem {
+  id: string;
+  status: ChecklistStatus;
+  createdAt: string;
+  parentName: string;
+  dogName: string;
+  phone: string;
+  checkedCount: number;
+  totalCount: number;
+}
+
+/** GET /checklists/:id */
+export interface Checklist extends ChecklistListItem {
+  items: ChecklistLine[];
+  reviewedBy: string | null;
+  reviewedByName: string | null;
+  reviewedAt: string | null;
+  updatedAt: string;
+}
+
+export interface ChecklistFilters {
+  status?: ChecklistStatus;
+  /** Dog name, parent name or phone. */
+  search?: string;
+}
+
 // ---------- Waivers ("Boarding Consent & Waiver", server-owned and versioned) ----------
 /** Text may contain **bold** markup (parse with parseInline from features/faqs/faqText). */
 export type WaiverBlock =

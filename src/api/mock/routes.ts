@@ -191,6 +191,35 @@ const questionnaireListItem = (q: Questionnaire) => ({
   ownerName: answer(q, 'ownerName'), ownerPhone: answer(q, 'ownerPhone'), documentsCount: q.documents.length,
 });
 
+// Drop-off checklists (BACKEND_API_SPEC §7.14).
+type StoredChecklist = (typeof db.checklists)[number];
+const withChecklistReviewer = (c: StoredChecklist) => ({
+  ...c, reviewedByName: (c.reviewedBy && db.users.find((u) => u.id === c.reviewedBy)?.name) || null,
+});
+const checklistListItem = (c: StoredChecklist) => ({
+  id: c.id, status: c.status, createdAt: c.createdAt, parentName: c.parentName, dogName: c.dogName, phone: c.phone,
+  checkedCount: c.checkedCount, totalCount: c.totalCount,
+});
+function submitChecklist(body: any): MockResponse {
+  if (typeof body?.website === 'string' && body.website.trim()) return ok({ id: newId('cl'), createdAt: nowIso() }, 201);
+  const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+  if (!text(body?.parentName)) fail(422, 'VALIDATION_ERROR', 'Please enter your name.');
+  if (!text(body?.dogName)) fail(422, 'VALIDATION_ERROR', "Please enter your dog's name.");
+  if (!/^[0-9+\- ]{7,20}$/.test(text(body?.phone))) fail(422, 'VALIDATION_ERROR', 'Please enter a valid phone number.');
+  const items = Array.isArray(body?.items) ? body.items : [];
+  const valid = items.length > 0 && items.length <= 50 && items.every((i: any) => text(i?.id) && text(i?.section) && text(i?.text) && typeof i?.checked === 'boolean');
+  if (!valid || new Set(items.map((i: any) => i.id)).size !== items.length) fail(422, 'VALIDATION_ERROR', 'Please check the list and try again.');
+  const lines = items.map((i: any) => ({ id: text(i.id), section: text(i.section), text: text(i.text), checked: i.checked as boolean }));
+  const now = nowIso();
+  const c: StoredChecklist = {
+    id: newId('cl'), status: 'new', parentName: text(body.parentName), dogName: text(body.dogName), phone: text(body.phone),
+    items: lines, checkedCount: lines.filter((l: { checked: boolean }) => l.checked).length, totalCount: lines.length,
+    reviewedBy: null, reviewedAt: null, createdAt: now, updatedAt: now,
+  };
+  db.checklists.push(c);
+  return ok({ id: c.id, createdAt: c.createdAt }, 201);
+}
+
 // Waivers (server owns the text; the mock checks the main rules so the app's errors can be tried out).
 const WAIVER_PHONE = /^[0-9+\-\s]{7,20}$/;
 const squashName = (s: unknown) => String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -570,6 +599,33 @@ const routes: Array<[string, string, Handler]> = [
     if (dogId !== undefined) q.dogId = dogId;
     q.updatedAt = nowIso();
     return ok(withReviewer(q));
+  }],
+
+  // Drop-off checklists (BACKEND_API_SPEC §7.14). Public submit; admin + staff read; admin marks reviewed.
+  ['POST', '/checklists', ({ body }) => submitChecklist(body)],
+  ['GET', '/checklists', (ctx) => {
+    requireUser(ctx, STAFF);
+    const { status } = ctx.query;
+    const s = ctx.query.search?.trim().toLowerCase();
+    const items = db.checklists
+      .filter((c) => !status || c.status === status)
+      .filter((c) => !s || [c.dogName, c.parentName, c.phone].some((v) => v.toLowerCase().includes(s)))
+      .map(checklistListItem)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return list(items, ctx.query);
+  }],
+  ['GET', '/checklists/:id', (ctx) => (requireUser(ctx, STAFF), ok(withChecklistReviewer(findOr404(db.checklists, ctx.params.id, 'Checklist'))))],
+  ['PATCH', '/checklists/:id', (ctx) => {
+    const user = requireUser(ctx, ['admin']);
+    const c = findOr404(db.checklists, ctx.params.id, 'Checklist');
+    const status = ctx.body?.status;
+    if (status !== 'new' && status !== 'reviewed') fail(422, 'VALIDATION_ERROR', 'Invalid status.');
+    if (status !== c.status) {
+      Object.assign(c, status === 'new' ? { reviewedBy: null, reviewedAt: null } : { reviewedBy: user.id, reviewedAt: nowIso() });
+      c.status = status;
+      c.updatedAt = nowIso();
+    }
+    return ok(withChecklistReviewer(c));
   }],
 
   // Boarding Consent & Waiver (server spec: Waivers). /waivers/current must stay before /waivers/:id.

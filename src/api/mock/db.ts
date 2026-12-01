@@ -5,7 +5,8 @@ import bookingsJson from '../../../mock/data/bookings.json';
 import settingsJson from '../../../mock/data/settings.json';
 import questionnairesJson from '../../../mock/data/questionnaires.json';
 import waiversJson from '../../../mock/data/waivers.json';
-import type { Booking, CurrentWaiver, Dog, FacilitySettings, Questionnaire, User, Waiver } from '../types';
+import checklistsJson from '../../../mock/data/checklists.json';
+import type { Booking, Checklist, CurrentWaiver, Dog, FacilitySettings, Questionnaire, User, Waiver } from '../types';
 
 export type MockUser = User & { password: string };
 /** Stored booking = API booking without the joined `dog` summary and derived payment totals. */
@@ -24,6 +25,8 @@ export const db = {
   /** The waiver text dog parents sign now (server-owned and versioned in the real API). */
   waiverCurrent: clone<CurrentWaiver>(waiversJson.current),
   waivers: clone<StoredWaiver[]>(waiversJson.signed),
+  /** Drop-off checklists (stored with counts; reviewedByName is added on read). */
+  checklists: clone<Omit<Checklist, 'reviewedByName'>[]>(checklistsJson),
 };
 
 export const resetDb = () => {
@@ -34,6 +37,7 @@ export const resetDb = () => {
   db.questionnaires = clone(questionnairesJson);
   db.waiverCurrent = clone(waiversJson.current);
   db.waivers = clone(waiversJson.signed);
+  db.checklists = clone(checklistsJson);
 };
 
 let seq = 1000;

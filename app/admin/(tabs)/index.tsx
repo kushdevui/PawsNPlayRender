@@ -10,6 +10,7 @@ import { useSetBookingStatus } from '@/features/bookings/hooks';
 import { OccupancyCalendar } from '@/features/dashboard/OccupancyCalendar';
 import { useDashboard } from '@/features/dashboard/hooks';
 import { useDogOptions } from '@/features/dogs/hooks';
+import { useNewChecklistsCount } from '@/features/checklists/hooks';
 import { useNewQuestionnairesCount } from '@/features/questionnaires/hooks';
 import { useRecentWaiversCount } from '@/features/waivers/hooks';
 import { CapacitySheet } from '@/features/settings/CapacitySheet';
@@ -28,6 +29,7 @@ export default function AdminDashboard() {
   const dogOptions = useDogOptions(true);
   const newForms = useNewQuestionnairesCount();
   const recentWaivers = useRecentWaiversCount();
+  const newChecklists = useNewChecklistsCount();
   const [editingCapacity, setEditingCapacity] = useState(false);
   const [findingDog, setFindingDog] = useState(false);
 
@@ -58,6 +60,7 @@ export default function AdminDashboard() {
               void refetch();
               void newForms.refetch();
               void recentWaivers.refetch();
+              void newChecklists.refetch();
             }}
           />
         }
@@ -138,6 +141,22 @@ export default function AdminDashboard() {
               </View>
             </View>
             {!!recentWaivers.count && <Badge label={`${recentWaivers.count} this week`} tone="brand" />}
+          </View>
+        </Card>
+
+        {/* Drop-off checklists from dog parents */}
+        <Card onPress={() => router.push('/admin/checklists')} accessibilityLabel="Drop-off checklists">
+          <View style={styles.between}>
+            <View style={styles.formsTitle}>
+              <Icon name="clipboard-check-outline" color="textMuted" />
+              <View style={styles.flex}>
+                <AppText variant="label" color="textMuted">DROP-OFF CHECKLISTS</AppText>
+                <AppText variant="caption">
+                  {newChecklists.isLoading ? 'Checking for new checklists…' : newChecklists.error ? 'Could not load · tap to open' : newChecklists.count ? 'New checklists from dog parents · tap to review' : 'All reviewed · tap to see checklists'}
+                </AppText>
+              </View>
+            </View>
+            {!!newChecklists.count && <Badge label={`${newChecklists.count} new`} tone="brand" />}
           </View>
         </Card>
 

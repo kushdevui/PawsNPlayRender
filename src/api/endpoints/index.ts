@@ -5,12 +5,13 @@
 import { appendFile, multipartConfig, type LocalFile } from '@/lib/attachments';
 import { API_URL, USE_MOCKS, api, getAccessToken } from '../client';
 import {
-  normalizeAuth, normalizeBilling, normalizeBooking, normalizeCurrentWaiver, normalizeDashboard, normalizeDog, normalizeOccupancy,
+  normalizeAuth, normalizeBilling, normalizeBooking, normalizeChecklist, normalizeChecklistListItem, normalizeCurrentWaiver, normalizeDashboard, normalizeDog, normalizeOccupancy,
   normalizeQuestionnaire, normalizeQuestionnaireListItem, normalizeSettings, normalizeUser, normalizeWaiver, normalizeWaiverListItem,
   normalizeWaiverReceipt,
 } from '../normalize';
 import type {
   ApiList, AuthResponse, BillingSummary, Booking, BookingFilters, BookingInput, BookingStatus, PaymentInput,
+  Checklist, ChecklistFilters, ChecklistListItem, ChecklistReceipt, ChecklistStatus, ChecklistSubmission,
   DashboardStats, Dog, DogInput, DogStatus, FacilitySettings, ListParams, OccupancyCalendar, Questionnaire, QuestionnaireAnswers,
   QuestionnaireFilters, QuestionnaireListItem, QuestionnaireReceipt, QuestionnaireUpdate, Role, User, UserStatus, CurrentWaiver,
   Waiver, WaiverFilters, WaiverListItem, WaiverReceipt, WaiverSubmission, WaiverUpdate,
@@ -97,6 +98,19 @@ export const questionnairesApi = {
     for (const file of files) await appendFile(form, 'documents', file);
     return item<QuestionnaireReceipt>(api.post('/questionnaires', form, multipartConfig()));
   },
+};
+
+/**
+ * Drop-off checklists (BACKEND_API_SPEC §7.14). submit: public JSON (no login). list / get: admin + staff.
+ * update (Mark reviewed): admin.
+ */
+export const checklistsApi = {
+  submit: (body: ChecklistSubmission) => item<ChecklistReceipt>(api.post('/checklists', body)),
+  list: (params?: ListParams & ChecklistFilters) =>
+    list<ChecklistListItem>(api.get('/checklists', { params }), normalizeChecklistListItem),
+  get: (id: string) => item<Checklist>(api.get(`/checklists/${id}`), normalizeChecklist),
+  update: (id: string, body: { status: ChecklistStatus }) =>
+    item<Checklist>(api.patch(`/checklists/${id}`, body), normalizeChecklist),
 };
 
 /**

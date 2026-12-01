@@ -1,4 +1,4 @@
-// Drop-off checklist (/checklist), step 3 of the pre-stay flow. Nothing is submitted: ticks live on the device only.
+// Drop-off checklist (/checklist), step 3 of the pre-stay flow. The dog parent ticks it and sends it (POST /checklists).
 // Word for word from "Paws N Play: Drop-off Checklist" (final PDF, Dec 2026).
 
 export interface ChecklistItem {
@@ -20,9 +20,27 @@ export const checklistText = {
   pageTitle: "Drop-off checklist | Paws N' Play",
   heading: 'Drop-off Checklist',
   intro:
-    'A quick list to run through on drop-off day. You don’t need to send it back. It is here so that you and we are both sure nothing was missed.',
-  allDone: 'All done. See you at drop-off!',
+    'A quick list to run through on drop-off day. Tick what applies and send it to us, so that you and we are both sure nothing was missed.',
+  allDone: 'Everything is ticked. Send it to us below.',
   reset: 'Clear ticks',
+  // Who is sending it (required).
+  aboutTitle: 'About you',
+  parentName: 'Your name',
+  dogName: "Your dog's name",
+  phone: 'Phone number',
+  phoneHint: 'The number we can reach you on during the stay.',
+  nameError: 'Please enter your name.',
+  dogError: "Please enter your dog's name.",
+  phoneError: 'Please enter a valid phone number.',
+  noneTicked: 'Please tick at least one item before sending.',
+  fixAbove: 'Please check the highlighted answers above.',
+  unticked: (n: number) => `${n} ${n === 1 ? 'item is' : 'items are'} not ticked. You can still send it, and we will check at drop-off.`,
+  submit: "Send to Paws N' Play",
+  sending: 'Sending…',
+  doneTitle: 'Thank you!',
+  doneText: (dog: string) =>
+    `We have your drop-off checklist${dog ? ` for ${dog}` : ''}. We will go through it with you at drop-off. See you soon!`,
+  another: 'Send another checklist',
 };
 
 export const checklistSections: ChecklistSection[] = [

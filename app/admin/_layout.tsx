@@ -19,6 +19,8 @@ export default function AdminLayout() {
         <Stack.Screen name="forms/[id]" options={{ title: 'Form' }} />
         <Stack.Screen name="waivers/index" options={{ title: 'Signed waivers' }} />
         <Stack.Screen name="waivers/[id]" options={{ title: 'Waiver' }} />
+        <Stack.Screen name="checklists/index" options={{ title: 'Drop-off checklists' }} />
+        <Stack.Screen name="checklists/[id]" options={{ title: 'Checklist' }} />
       </Stack>
     </RoleGate>
   );

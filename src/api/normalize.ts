@@ -2,7 +2,7 @@
 // (docs/BACKEND_API_SPEC.md). Missing fields get safe defaults instead of crashing screens,
 // and in development we warn once per field so the backend can be aligned.
 import type {
-  AuthResponse, BillingSummary, Booking, CurrentWaiver, DashboardStats, Dog, FacilitySettings, OccupancyCalendar, PaymentStatus,
+  AuthResponse, BillingSummary, Booking, Checklist, ChecklistLine, ChecklistListItem, ChecklistStatus, CurrentWaiver, DashboardStats, Dog, FacilitySettings, OccupancyCalendar, PaymentStatus,
   Questionnaire, QuestionnaireAnswers, QuestionnaireListItem, QuestionnaireStatus, SignatureData, User, Waiver, WaiverBlock,
   WaiverContent, WaiverListItem, WaiverPart, WaiverReceipt,
 } from './types';
@@ -231,6 +231,43 @@ export function normalizeQuestionnaire(raw: any): Questionnaire {
     reviewedByName: raw?.reviewedByName ? str(raw.reviewedByName) : null,
     reviewedAt: raw?.reviewedAt ?? null,
     createdAt: str(raw?.createdAt),
+    updatedAt: str(raw?.updatedAt),
+  };
+}
+
+// ---------- Drop-off checklists ----------
+const checklistStatus = (v: unknown): ChecklistStatus => (v === 'reviewed' ? 'reviewed' : 'new');
+
+export function normalizeChecklistListItem(raw: any): ChecklistListItem {
+  warnMissing('ChecklistListItem', raw, ['id', 'status', 'createdAt', 'parentName', 'dogName', 'phone']);
+  return {
+    id: idOf(raw),
+    status: checklistStatus(raw?.status),
+    createdAt: str(raw?.createdAt),
+    parentName: str(raw?.parentName),
+    dogName: str(raw?.dogName, 'Dog'),
+    phone: str(raw?.phone),
+    checkedCount: num(raw?.checkedCount),
+    totalCount: num(raw?.totalCount),
+  };
+}
+
+export function normalizeChecklist(raw: any): Checklist {
+  warnMissing('Checklist', raw, ['id', 'status', 'items', 'createdAt']);
+  const items: ChecklistLine[] = arr<any>(raw?.items).map((i) => ({
+    id: str(i?.id),
+    section: str(i?.section),
+    text: str(i?.text),
+    checked: i?.checked === true,
+  }));
+  return {
+    ...normalizeChecklistListItem(raw),
+    checkedCount: raw?.checkedCount == null ? items.filter((i) => i.checked).length : num(raw.checkedCount),
+    totalCount: raw?.totalCount == null ? items.length : num(raw.totalCount),
+    items,
+    reviewedBy: raw?.reviewedBy ? (typeof raw.reviewedBy === 'object' ? idOf(raw.reviewedBy) : str(raw.reviewedBy)) : null,
+    reviewedByName: raw?.reviewedByName ? str(raw.reviewedByName) : null,
+    reviewedAt: raw?.reviewedAt ?? null,
     updatedAt: str(raw?.updatedAt),
   };
 }

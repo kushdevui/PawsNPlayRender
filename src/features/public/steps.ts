@@ -47,9 +47,9 @@ export const steps: StepDef[] = [
   {
     n: 3,
     title: 'Check the drop-off list',
-    text: 'A short list to run through on the day, so nothing gets left behind. Nothing to submit.',
+    text: 'A short list to run through on the day, so nothing gets left behind. Tick it and send it to us.',
     time: 'About 2 minutes',
-    button: 'View checklist',
+    button: 'Open checklist',
     href: '/checklist',
     icon: 'clipboard-check-outline',
   },

@@ -62,6 +62,10 @@ Dates: ISO-8601 UTC strings. The app sends/receives UTC and shows local time.
 | GET | /waivers/:id | admin, staff | `{id, status, signedAt, parentName, dogName, phone, version, contentHash, content, consents[{key, label, value}], photosOptOut, typedSignature, signature, signatureSvg, questionnaireId, dogId, userAgent, createdAt, updatedAt}` |
 | GET | /waivers/:id/document | admin, staff | `?token=<accessToken>`: printable HTML of the signed waiver (opened in the browser; app: `waiversApi.documentUrl(id)`) |
 | PATCH | /waivers/:id | admin | `{dogId?, questionnaireId?}` (existing id or `null`) -> Waiver |
+| POST | /checklists | public | Drop-off checklist (`/checklist`), JSON `{parentName, dogName, phone, items[{id, section, text, checked}], website}` -> `201 {id, createdAt}`; 422 (message shown), 429 |
+| GET | /checklists | admin, staff | `status` = new / reviewed (omit = all), `search` (dog, parent, phone), `page`, `limit`; newest first; items `{id, status, createdAt, parentName, dogName, phone, checkedCount, totalCount}` |
+| GET | /checklists/:id | admin, staff | complete submission: `{id, status, parentName, dogName, phone, items[], checkedCount, totalCount, reviewedBy, reviewedByName, reviewedAt, createdAt, updatedAt}` (app: checklist detail, read-only) |
+| PATCH | /checklists/:id | admin | `{status: new\|reviewed}`; the app sends `{status: 'reviewed'}` (Mark reviewed) |
 
 ## File uploads (Phase 2)
 `POST /uploads` multipart `file` (image/* or application/pdf, ≤ 10 MB) -> `{ data: { url, mimeType, size, name } }`.
