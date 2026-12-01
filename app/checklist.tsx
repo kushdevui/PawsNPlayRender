@@ -217,7 +217,6 @@ export default function ChecklistScreen() {
 
               <View style={styles.progress} accessibilityLabel={`${done} of ${TOTAL} ticked`}>
                 <ProgressBar value={done / TOTAL} tone="brand" />
-                <AppText variant="caption" align="center">{`${done} of ${TOTAL} ticked`}</AppText>
                 {done === TOTAL && <InlineAlert tone="success" message={checklistText.allDone} />}
                 {done > 0 && done < TOTAL && (
                   <AppText variant="caption" color="textMuted" align="center">{checklistText.unticked(TOTAL - done)}</AppText>
