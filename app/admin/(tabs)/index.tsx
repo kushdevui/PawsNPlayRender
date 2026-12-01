@@ -10,6 +10,7 @@ import { useSetBookingStatus } from '@/features/bookings/hooks';
 import { OccupancyCalendar } from '@/features/dashboard/OccupancyCalendar';
 import { useDashboard } from '@/features/dashboard/hooks';
 import { useDogOptions } from '@/features/dogs/hooks';
+import { useBookings } from '@/features/bookings/hooks';
 import { useNewChecklistsCount } from '@/features/checklists/hooks';
 import { useNewQuestionnairesCount } from '@/features/questionnaires/hooks';
 import { useRecentWaiversCount } from '@/features/waivers/hooks';
@@ -30,6 +31,8 @@ export default function AdminDashboard() {
   const newForms = useNewQuestionnairesCount();
   const recentWaivers = useRecentWaiversCount();
   const newChecklists = useNewChecklistsCount();
+  const requests = useBookings({ status: 'pending' });
+  const requestCount = requests.data?.meta.total ?? requests.data?.data.length ?? 0;
   const [editingCapacity, setEditingCapacity] = useState(false);
   const [findingDog, setFindingDog] = useState(false);
 
@@ -61,6 +64,7 @@ export default function AdminDashboard() {
               void newForms.refetch();
               void recentWaivers.refetch();
               void newChecklists.refetch();
+              void requests.refetch();
             }}
           />
         }
@@ -109,6 +113,22 @@ export default function AdminDashboard() {
               <AppText variant="caption">{plural(data.paymentsDueBookings, 'booking')} · tap for billing</AppText>
             </View>
             <AppText variant="subheading">{formatPrice(data.paymentsDue)}</AppText>
+          </View>
+        </Card>
+
+        {/* Stay requests from dog parents (pending) */}
+        <Card onPress={() => router.push('/admin/requests')} accessibilityLabel="Stay requests">
+          <View style={styles.between}>
+            <View style={styles.formsTitle}>
+              <Icon name="calendar-question" color="textMuted" />
+              <View style={styles.flex}>
+                <AppText variant="label" color="textMuted">STAY REQUESTS</AppText>
+                <AppText variant="caption">
+                  {requests.isLoading ? 'Checking for requests…' : requests.error ? 'Could not load · tap to open' : requestCount ? 'Dog parents are waiting · tap to confirm or decline' : 'No requests waiting'}
+                </AppText>
+              </View>
+            </View>
+            {requestCount > 0 && <Badge label={`${requestCount} new`} tone="warning" />}
           </View>
         </Card>
 

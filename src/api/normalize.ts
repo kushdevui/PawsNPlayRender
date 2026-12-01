@@ -2,7 +2,7 @@
 // (docs/BACKEND_API_SPEC.md). Missing fields get safe defaults instead of crashing screens,
 // and in development we warn once per field so the backend can be aligned.
 import type {
-  AuthResponse, BillingSummary, Booking, Checklist, ChecklistLine, ChecklistListItem, ChecklistStatus, CurrentWaiver, DashboardStats, Dog, FacilitySettings, OccupancyCalendar, PaymentStatus,
+  Availability, AuthResponse, BillingSummary, Booking, Checklist, DayStatus, ChecklistLine, ChecklistListItem, ChecklistStatus, CurrentWaiver, DashboardStats, Dog, FacilitySettings, OccupancyCalendar, PaymentStatus,
   Questionnaire, QuestionnaireAnswers, QuestionnaireListItem, QuestionnaireStatus, SignatureData, User, Waiver, WaiverBlock,
   WaiverContent, WaiverListItem, WaiverPart, WaiverReceipt,
 } from './types';
@@ -232,6 +232,24 @@ export function normalizeQuestionnaire(raw: any): Questionnaire {
     reviewedAt: raw?.reviewedAt ?? null,
     createdAt: str(raw?.createdAt),
     updatedAt: str(raw?.updatedAt),
+  };
+}
+
+// ---------- Dog parent ----------
+const DAY_STATUSES: DayStatus[] = ['available', 'few', 'full', 'past'];
+
+export function normalizeAvailability(raw: any): Availability {
+  warnMissing('Availability', raw, ['days', 'checkInTime', 'checkOutTime', 'pricePerNight']);
+  return {
+    days: arr<any>(raw?.days).map((d) => ({
+      date: str(d?.date),
+      status: DAY_STATUSES.includes(d?.status) ? (d.status as DayStatus) : 'full',
+    })),
+    checkInTime: str(raw?.checkInTime, '10:00'),
+    checkOutTime: str(raw?.checkOutTime, '18:00'),
+    pricePerNight: num(raw?.pricePerNight),
+    currency: str(raw?.currency, 'INR'),
+    maxNights: num(raw?.maxNights, 60),
   };
 }
 

@@ -142,7 +142,9 @@ app/                         Expo Router routes
     forms/index, forms/[id]  Know Your Dog submissions (list + detail; opened from the dashboard card)
     waivers/index, waivers/[id]  signed boarding waivers (list + detail; opened from the dashboard card)
     checklists/index, checklists/[id]  drop-off checklists (list + read-only detail, Mark reviewed; dashboard card)
-  user/, staff/              placeholders (Phase 2+)
+  user/                      DOG PARENT app (role user): (tabs) Home, Book, My stays, My dogs, Profile; dog/new,
+                             dog/[id], booking/[id]. Data from /me/dogs, /me/bookings, /availability (spec §7.15)
+  staff/                     placeholder
 src/
   api/                       client.ts, types.ts, endpoints/, mock/ (adapter, routes, db)
   auth/                      session store, token storage, RoleGate, roles, permissions
@@ -194,7 +196,7 @@ All documents have `_id` (exposed as `id`), `createdAt`, `updatedAt` (timestamps
 | gender | `male` \| `female` | |
 | dateOfBirth | date? | |
 | weightKg | number? | |
-| ownerId | ObjectId -> users? | null until customer app; then link |
+| ownerId | ObjectId -> users? | the dog parent's account; set when they add the dog, or linked by phone (last 10 digits) at sign-up / phone change / opening My dogs |
 | ownerName, ownerPhone | string | required now; later derived from owner |
 | vaccinated | boolean | |
 | vaccinationExpiry | date? | |
@@ -297,6 +299,12 @@ Full contract: `docs/api-contract.md` and `mock/endpoints.json`. Envelopes: `{ d
 | Signed waivers | `/admin/waivers` | dashboard card "Signed waivers" (count signed in the last 7 days); list newest first, search (parent/dog/phone), "No photos" badge; `GET /waivers` (`waivers.view`: admin, staff) |
 | Waiver detail | `/admin/waivers/[id]` | signer + call/WhatsApp, signed time, version, photos opt-out banner, every consent with ✓ and its exact label, drawn signature (`SignatureView`), typed name, "Open printable copy" (`GET /waivers/:id/document?token=` in the browser), linked Know Your Dog form, linked dog (open / link / change / unlink - `PATCH`, admin, `waivers.manage`) |
 | Drop-off checklists | `/admin/checklists` | dashboard card "Drop-off checklists" (count of new); list newest first, chips New / Reviewed / All, search (dog/parent/phone), ticked count; `GET /checklists` (admin, staff) |
+| Stay requests | `/admin/requests` | dashboard card "Stay requests" (count of pending); every pending booking, soonest first; tap -> booking detail with **Confirm request** (capacity checked) / **Decline**. Bookings tab also has a "Requests" chip |
+| Dog parent: Home | `/user` | greeting, phone reminder, Book a stay / Add dog, balance due on upcoming stays, next stay, requests waiting for confirmation |
+| Dog parent: Book | `/user/book` | choose dog, `AvailabilityCalendar` (Available / Few left / Full per day, tap check-in then check-out; a full night blocks the range), stay summary with facility times and estimate, notes, **Send request** -> `POST /me/bookings`; "Request sent" view |
+| Dog parent: My stays | `/user/stays`, `/user/booking/[id]` | Upcoming / Past; detail with status note, dates, price, `PaymentCard readOnly`, **Cancel request** while pending |
+| Dog parent: My dogs | `/user/dogs`, `/user/dog/new`, `/user/dog/[id]` | own dogs (team notes hidden); add/edit with `DogForm mode="owner"` (no owner section, owner from profile), vaccination records upload, the dog's stays, Book a stay |
+| Profile (all roles) | `*/profile` | name, email, phone; **Edit name or phone** (`PATCH /me`; for dog parents a new phone links their dogs) |
 | Checklist detail | `/admin/checklists/[id]` | read-only: parent + call/WhatsApp, sent time, "x items not ticked" banner, every line grouped by section with ticked / not ticked; one call `GET /checklists/:id`; **Mark reviewed** top right (`PATCH {status:'reviewed'}`, `forms.manage`), "Reviewed by" after |
 | Bookings | `/admin/bookings` | month switcher, dog filter (all-time history), date filter, status chips, + New booking |
 | Billing | `/admin/billing` | period (this/next/last week, month, custom): expected/received/due, collected, outstanding, due/paid list |
@@ -311,7 +319,7 @@ Full contract: `docs/api-contract.md` and `mock/endpoints.json`. Envelopes: `{ d
 ## 10. Roadmap
 - **Phase 1 (now)**: admin board on mock data.
 - **Phase 2**: Node API + MongoDB per this document; file upload endpoint for vaccination records; switch `USE_MOCKS=false`; settings screen (capacity, prices, default times); admin user management.
-- **Phase 3**: Customer app - sign up, link dogs (`ownerId`), request stays (`pending`), admin approval, push notifications.
+- **Phase 3** (built Dec 2026): Dog parent app - sign up with phone, dogs linked by phone (`ownerId`), add/edit own dogs, day-level availability, stay requests (`pending`, don't hold a spot), admin confirm/decline with capacity check, stays and payments view only. Still to come: push notifications, online payments.
 - **Phase 4**: Staff app - check-in/out, daily care log (feeding, walks, meds, photos for owners), kennel map.
 - Later: invoices/receipts (PDF/WhatsApp), online payments, reports (occupancy, revenue by month), vaccination expiry alerts, waitlist when full.
 

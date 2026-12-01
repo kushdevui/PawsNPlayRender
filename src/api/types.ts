@@ -283,6 +283,33 @@ export interface QuestionnaireUpdate {
   dogId?: string | null;
 }
 
+// ---------- Dog parent (role user, BACKEND_API_SPEC §7.15) ----------
+/** What a dog parent may set on their own dog: owner fields come from their profile; status and the team's notes stay with the team. */
+export type OwnerDogInput = Omit<DogInput, 'ownerId' | 'ownerName' | 'ownerPhone' | 'status' | 'notes'>;
+
+/** POST /me/bookings: dates are local 'YYYY-MM-DD'; the facility's default check-in / check-out times are used. */
+export interface BookingRequestInput {
+  dogId: string;
+  checkInDate: string;
+  checkOutDate: string;
+  notes: string;
+}
+
+export type MyBookingScope = 'upcoming' | 'past' | 'all';
+
+/** available = space, few = spots running out, full = no space, past = before today. No numbers are shown. */
+export type DayStatus = 'available' | 'few' | 'full' | 'past';
+
+/** GET /availability */
+export interface Availability {
+  days: Array<{ date: string; status: DayStatus }>;
+  checkInTime: string; // 'HH:mm'
+  checkOutTime: string;
+  pricePerNight: number;
+  currency: string;
+  maxNights: number;
+}
+
 // ---------- Drop-off checklists (step 3, BACKEND_API_SPEC §7.14) ----------
 export type ChecklistStatus = 'new' | 'reviewed';
 

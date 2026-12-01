@@ -15,6 +15,7 @@ export default function AdminLayout() {
         <Stack.Screen name="dog/new" options={{ title: 'Add dog' }} />
         <Stack.Screen name="dog/[id]" options={{ title: 'Dog' }} />
         <Stack.Screen name="settings" options={{ title: 'Boarding settings' }} />
+        <Stack.Screen name="requests" options={{ title: 'Stay requests' }} />
         <Stack.Screen name="forms/index" options={{ title: 'Know Your Dog forms' }} />
         <Stack.Screen name="forms/[id]" options={{ title: 'Form' }} />
         <Stack.Screen name="waivers/index" options={{ title: 'Signed waivers' }} />

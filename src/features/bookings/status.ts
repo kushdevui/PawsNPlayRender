@@ -2,7 +2,7 @@ import type { BookingStatus } from '@/api/types';
 import type { BadgeTone } from '@/components/common';
 
 export const bookingStatusLabel: Record<BookingStatus, string> = {
-  pending: 'Pending',
+  pending: 'Requested', // a dog parent's request, waiting for the team
   confirmed: 'Upcoming',
   checked_in: 'Checked in',
   checked_out: 'Checked out',
@@ -20,6 +20,7 @@ export const bookingStatusTone: Record<BookingStatus, BadgeTone> = {
 /** Status filter options for the bookings list. */
 export const BOOKING_STATUS_FILTERS: Array<{ label: string; value?: BookingStatus }> = [
   { label: 'All' },
+  { label: 'Requests', value: 'pending' },
   { label: 'Upcoming', value: 'confirmed' },
   { label: 'Checked in', value: 'checked_in' },
   { label: 'Checked out', value: 'checked_out' },

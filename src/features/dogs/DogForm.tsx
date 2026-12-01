@@ -1,4 +1,5 @@
-// Add / edit a dog. Used by admin/dog/new and admin/dog/[id].
+// Add / edit a dog. Used by admin/dog/new and admin/dog/[id] (team), and by the dog parent's own screens
+// (`owner`: no owner section and no team notes - those come from their profile / stay with the team).
 import { useState } from 'react';
 import { View } from 'react-native';
 import type { Dog, DogDocument, DogInput, Gender, Temperament } from '@/api/types';
@@ -14,11 +15,14 @@ interface Props {
   submitLabel: string;
   submitting?: boolean;
   onSubmit: (input: DogInput) => Promise<unknown>;
+  /** 'owner' = the dog parent's own form. Default 'team'. */
+  mode?: 'team' | 'owner';
 }
 
 type Errors = Partial<Record<'name' | 'ownerName' | 'ownerPhone' | 'weightKg', string>>;
 
-export function DogForm({ initial, submitLabel, submitting, onSubmit }: Props) {
+export function DogForm({ initial, submitLabel, submitting, onSubmit, mode = 'team' }: Props) {
+  const owner = mode === 'owner';
   const styles = useStyles();
   const [f, setF] = useState({
     name: initial?.name ?? '',
@@ -50,8 +54,8 @@ export function DogForm({ initial, submitLabel, submitting, onSubmit }: Props) {
     const weight = f.weightKg.trim() === '' ? null : Number(f.weightKg);
     const e: Errors = {
       name: !f.name.trim() ? 'Enter the dog’s name' : undefined,
-      ownerName: !f.ownerName.trim() ? 'Enter the owner’s name' : undefined,
-      ownerPhone: f.ownerPhone.replace(/\D/g, '').length < 10 ? 'Enter a valid phone number' : undefined,
+      ownerName: !owner && !f.ownerName.trim() ? 'Enter the owner’s name' : undefined,
+      ownerPhone: !owner && f.ownerPhone.replace(/\D/g, '').length < 10 ? 'Enter a valid phone number' : undefined,
       weightKg: weight !== null && (Number.isNaN(weight) || weight <= 0) ? 'Enter weight in kg' : undefined,
     };
     setErrors(e);
@@ -88,10 +92,14 @@ export function DogForm({ initial, submitLabel, submitting, onSubmit }: Props) {
       <TextInput label="Colour" value={f.color} onChangeText={set('color')} placeholder="Optional" />
       <SegmentedControl label="Temperament" value={f.temperament} onChange={set('temperament')} options={temperamentOptions} />
 
-      <Divider />
-      <AppText variant="label" color="textMuted">OWNER</AppText>
-      <TextInput label="Owner name" value={f.ownerName} onChangeText={set('ownerName')} error={errors.ownerName} leftIcon="account-outline" autoCapitalize="words" />
-      <TextInput label="Owner phone" value={f.ownerPhone} onChangeText={set('ownerPhone')} error={errors.ownerPhone} leftIcon="phone-outline" keyboardType="phone-pad" />
+      {!owner && (
+        <>
+          <Divider />
+          <AppText variant="label" color="textMuted">OWNER</AppText>
+          <TextInput label="Owner name" value={f.ownerName} onChangeText={set('ownerName')} error={errors.ownerName} leftIcon="account-outline" autoCapitalize="words" />
+          <TextInput label="Owner phone" value={f.ownerPhone} onChangeText={set('ownerPhone')} error={errors.ownerPhone} leftIcon="phone-outline" keyboardType="phone-pad" />
+        </>
+      )}
 
       <Divider />
       <AppText variant="label" color="textMuted">HEALTH & CARE</AppText>
@@ -110,7 +118,7 @@ export function DogForm({ initial, submitLabel, submitting, onSubmit }: Props) {
       <SwitchField label="Neutered / spayed" value={f.neutered} onChange={set('neutered')} />
       <TextInput label="Feeding instructions" value={f.feedingNotes} onChangeText={set('feedingNotes')} multiline placeholder="Food, quantity, times" />
       <TextInput label="Medical notes" value={f.medicalNotes} onChangeText={set('medicalNotes')} multiline placeholder="Allergies, medicines, conditions" />
-      <TextInput label="Other notes" value={f.notes} onChangeText={set('notes')} multiline />
+      {!owner && <TextInput label="Other notes" value={f.notes} onChangeText={set('notes')} multiline />}
 
       <Button title={submitLabel} onPress={submit} loading={submitting} fullWidth size="lg" style={styles.submit} />
     </View>

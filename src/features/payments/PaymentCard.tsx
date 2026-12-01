@@ -1,4 +1,4 @@
-// Payment summary + history for one booking, with "Record payment".
+// Payment summary + history for one booking, with "Record payment" (team). `readOnly` for the dog parent's view.
 import { useState } from 'react';
 import { View } from 'react-native';
 import type { Booking, Payment } from '@/api/types';
@@ -11,14 +11,14 @@ import { paymentBadgeLabel, paymentMethodIcon, paymentMethodLabel, paymentStatus
 import { RecordPaymentSheet } from './RecordPaymentSheet';
 import { showAlert } from '@/lib/dialog';
 
-export function PaymentCard({ booking }: { booking: Booking }) {
+export function PaymentCard({ booking, readOnly = false }: { booking: Booking; readOnly?: boolean }) {
   const styles = useStyles();
   const [recording, setRecording] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const remove = useRemovePayment(booking.id);
   const c = booking.currency;
   const cancelled = booking.status === 'cancelled';
-  const canRecord = cancelled ? booking.amountPaid > 0 : booking.balanceDue !== 0;
+  const canRecord = !readOnly && (cancelled ? booking.amountPaid > 0 : booking.balanceDue !== 0);
 
   const confirmRemove = (p: Payment) =>
     showAlert('Remove payment?', `${paymentTypeLabel[p.type]} of ${formatPrice(p.amount, c)} will be removed. Use this only to fix a mistake.`, [
@@ -68,7 +68,7 @@ export function PaymentCard({ booking }: { booking: Booking }) {
                 </AppText>
                 <AppText variant="caption">{formatDateTime(p.receivedAt)}{p.note ? ` · ${p.note}` : ''}</AppText>
               </View>
-              <Button title="Remove" variant="ghost" size="sm" onPress={() => confirmRemove(p)} />
+              {!readOnly && <Button title="Remove" variant="ghost" size="sm" onPress={() => confirmRemove(p)} />}
             </View>
           ))}
         </View>
@@ -85,7 +85,11 @@ export function PaymentCard({ booking }: { booking: Booking }) {
         />
       )}
 
-      <RecordPaymentSheet booking={booking} visible={recording} onDismiss={() => setRecording(false)} />
+      {readOnly ? (
+        payments.length === 0 && !cancelled && <AppText variant="caption">No payments recorded yet.</AppText>
+      ) : (
+        <RecordPaymentSheet booking={booking} visible={recording} onDismiss={() => setRecording(false)} />
+      )}
     </Card>
   );
 }

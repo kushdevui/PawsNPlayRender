@@ -267,6 +267,30 @@ const submitWaiver = (body: any): MockResponse => {
 };
 
 // ---------- routes ----------
+// Dog parent (role user, BACKEND_API_SPEC §7.15): own dogs and stays, day-level availability.
+const phoneKey = (p: string | null | undefined) => (p ?? '').replace(/\D/g, '').slice(-10);
+/** Dogs the team created with the user's phone (and no owner yet) become theirs. */
+const linkDogsByPhone = (user: MockUser) => {
+  const key = phoneKey(user.phone);
+  if (key.length < 10) return;
+  for (const d of db.dogs) if (!d.ownerId && phoneKey(d.ownerPhone) === key) d.ownerId = user.id;
+};
+const ownerDog = ({ notes: _internal, ...d }: Dog) => d;
+const myDog = (user: MockUser, id: string) => {
+  const dog = db.dogs.find((d) => d.id === id && d.ownerId === user.id);
+  return dog ?? fail(404, 'NOT_FOUND', 'Dog not found');
+};
+const myBooking = (user: MockUser, id: string) => {
+  const b = db.bookings.find((x) => x.id === id && db.dogs.some((d) => d.id === x.dogId && d.ownerId === user.id));
+  return b ?? fail(404, 'NOT_FOUND', 'Booking not found');
+};
+const OWNER_DOG_FIELDS = DOG_FIELDS.filter((k) => !['ownerId', 'ownerName', 'ownerPhone', 'status', 'notes'].includes(k));
+const atLocalTime = (key: string, hhmm: string) => {
+  const [y, m, d] = key.split('-').map(Number);
+  const [h, min] = hhmm.split(':').map(Number);
+  return new Date(y, m - 1, d, h, min).toISOString();
+};
+
 const STAFF: Role[] = ['admin', 'staff'];
 
 const routes: Array<[string, string, Handler]> = [
@@ -285,6 +309,7 @@ const routes: Array<[string, string, Handler]> = [
       phone: body.phone ?? null, avatarUrl: null, status: 'active', createdAt: nowIso(),
     };
     db.users.push(user);
+    linkDogsByPhone(user);
     return ok(tokens(user), 201);
   }],
   ['POST', '/auth/refresh', ({ body }) => {
@@ -297,7 +322,109 @@ const routes: Array<[string, string, Handler]> = [
     const user = requireUser(ctx);
     const { name, phone, avatarUrl } = ctx.body ?? {};
     Object.assign(user, name !== undefined && { name }, phone !== undefined && { phone }, avatarUrl !== undefined && { avatarUrl });
+    if (phone && user.role === 'user') linkDogsByPhone(user);
     return ok(publicUser(user));
+  }],
+
+  // Dog parent: own dogs (notes hidden; owner from profile).
+  ['GET', '/me/dogs', (ctx) => {
+    const user = requireUser(ctx, ['user']);
+    linkDogsByPhone(user);
+    const items = db.dogs.filter((d) => d.ownerId === user.id && d.status === 'active').sort((a, b) => a.name.localeCompare(b.name));
+    return ok(items.map(ownerDog));
+  }],
+  ['POST', '/me/dogs', (ctx) => {
+    const user = requireUser(ctx, ['user']);
+    if (!user.phone?.trim()) fail(422, 'VALIDATION_ERROR', 'Please add your phone number in your profile first.');
+    const input = pick<Dog>(ctx.body, OWNER_DOG_FIELDS);
+    validateDog({ ...input, ownerName: user.name, ownerPhone: user.phone! }, true);
+    const now = nowIso();
+    const dog: Dog = {
+      id: newId('d'), breed: '', gender: 'male', dateOfBirth: null, weightKg: null, color: '', vaccinated: false,
+      vaccinationExpiry: null, neutered: false, temperament: 'friendly', feedingNotes: '', medicalNotes: '', photoUrl: null,
+      documents: [], ...input, name: String(input.name).trim(), ownerId: user.id, ownerName: user.name, ownerPhone: user.phone!,
+      notes: '', status: 'active', createdAt: now, updatedAt: now,
+    } as Dog;
+    db.dogs.push(dog);
+    return ok(ownerDog(dog), 201);
+  }],
+  ['GET', '/me/dogs/:id', (ctx) => ok(ownerDog(myDog(requireUser(ctx, ['user']), ctx.params.id)))],
+  ['PATCH', '/me/dogs/:id', (ctx) => {
+    const dog = myDog(requireUser(ctx, ['user']), ctx.params.id);
+    const changes = pick<Dog>(ctx.body, OWNER_DOG_FIELDS);
+    validateDog(changes, false);
+    Object.assign(dog, changes, { updatedAt: nowIso() });
+    return ok(ownerDog(dog));
+  }],
+  // Dog parent: stays and requests (payments view only).
+  ['GET', '/me/bookings', (ctx) => {
+    const user = requireUser(ctx, ['user']);
+    const mine = new Set(db.dogs.filter((d) => d.ownerId === user.id).map((d) => d.id));
+    const scope = ctx.query.scope ?? 'all';
+    const upcoming: BookingStatus[] = ['pending', 'confirmed', 'checked_in'];
+    const items = db.bookings
+      .filter((b) => mine.has(b.dogId))
+      .filter((b) => scope === 'all' || (scope === 'upcoming' ? upcoming.includes(b.status) : !upcoming.includes(b.status)))
+      .sort((a, b) => (scope === 'upcoming' ? byCheckIn(a, b) : byCheckIn(b, a)));
+    return ok(items.map(withDog));
+  }],
+  ['POST', '/me/bookings', (ctx) => {
+    const user = requireUser(ctx, ['user']);
+    const { dogId, checkInDate, checkOutDate, notes = '' } = ctx.body ?? {};
+    const dog = db.dogs.find((d) => d.id === dogId && d.ownerId === user.id) ?? fail(422, 'VALIDATION_ERROR', 'Choose a dog.');
+    if (!parseDateKey(checkInDate)) fail(422, 'VALIDATION_ERROR', 'Choose a check-in date.');
+    if (!parseDateKey(checkOutDate)) fail(422, 'VALIDATION_ERROR', 'Choose a check-out date.');
+    if (checkOutDate <= checkInDate) fail(422, 'VALIDATION_ERROR', 'Check-out must be after check-in.');
+    if (checkInDate < localDateKey(new Date())) fail(422, 'VALIDATION_ERROR', 'Check-in cannot be in the past.');
+    const checkIn = atLocalTime(checkInDate, db.settings.defaultCheckInTime);
+    const checkOut = atLocalTime(checkOutDate, db.settings.defaultCheckOutTime);
+    const nights = nightsBetween(checkIn, checkOut);
+    if (nights > 60) fail(422, 'VALIDATION_ERROR', 'For stays longer than 60 nights, please contact us.');
+    if (db.bookings.some((b) => b.dogId === dog.id && OPEN.includes(b.status) && overlaps(ms(checkIn), ms(checkOut), ms(b.checkIn), ms(b.checkOut)))) {
+      fail(422, 'DOG_ALREADY_BOOKED', `${dog.name} already has a booking or request in these dates.`);
+    }
+    if (peakOccupancy(ms(checkIn), ms(checkOut)) >= db.settings.capacity) {
+      fail(422, 'CAPACITY_FULL', 'Sorry, we are full for part of these dates. Please choose other dates.');
+    }
+    const now = nowIso();
+    const booking: StoredBooking = {
+      id: newId('b'), dogId: dog.id, checkIn, checkOut, status: 'pending', kennel: null, nights,
+      pricePerNight: db.settings.pricePerNight, totalAmount: nights * db.settings.pricePerNight, currency: db.settings.currency,
+      notes: String(notes).trim().slice(0, 1000), source: 'app', createdBy: user.id, createdAt: now, updatedAt: now, payments: [],
+    };
+    db.bookings.push(booking);
+    return ok(withDog(booking), 201);
+  }],
+  ['GET', '/me/bookings/:id', (ctx) => ok(withDog(myBooking(requireUser(ctx, ['user']), ctx.params.id)))],
+  ['POST', '/me/bookings/:id/cancel', (ctx) => {
+    const b = myBooking(requireUser(ctx, ['user']), ctx.params.id);
+    if (b.status !== 'pending') fail(422, 'INVALID_STATE', 'Only a pending request can be cancelled here. Please contact us to change this stay.');
+    b.status = 'cancelled';
+    b.updatedAt = nowIso();
+    return ok(withDog(b));
+  }],
+  ['GET', '/availability', (ctx) => {
+    requireUser(ctx);
+    const from = parseDateKey(ctx.query.from);
+    const to = parseDateKey(ctx.query.to);
+    if (from === null || to === null || to <= from) fail(422, 'VALIDATION_ERROR', 'from and to must be YYYY-MM-DD with to after from.');
+    const today = startOfLocalDay(new Date()).getTime();
+    const cap = db.settings.capacity;
+    const few = Math.max(1, Math.round(cap * 0.2));
+    const days = [];
+    for (let i = 0; i < 92; i++) {
+      const start = new Date(new Date(from!).getFullYear(), new Date(from!).getMonth(), new Date(from!).getDate() + i).getTime();
+      if (start >= to!) break;
+      const free = cap - peakOccupancy(start, start + DAY);
+      days.push({
+        date: localDateKey(new Date(start)),
+        status: start < today ? 'past' : free <= 0 ? 'full' : free <= few ? 'few' : 'available',
+      });
+    }
+    return ok({
+      days, checkInTime: db.settings.defaultCheckInTime, checkOutTime: db.settings.defaultCheckOutTime,
+      pricePerNight: db.settings.pricePerNight, currency: db.settings.currency, maxNights: 60,
+    });
   }],
 
   // Users (admin)
@@ -425,6 +552,10 @@ const routes: Array<[string, string, Handler]> = [
     }
     if (next === 'checked_in' && db.bookings.filter((b) => b.status === 'checked_in').length >= db.settings.capacity) {
       fail(422, 'CAPACITY_FULL', `Boarding is full (${db.settings.capacity} dogs checked in).`);
+    }
+    // Confirming a dog parent's request: it starts holding a spot, so every night must still have space.
+    if (next === 'confirmed' && peakOccupancy(ms(booking.checkIn), ms(booking.checkOut), booking.id) >= db.settings.capacity) {
+      fail(422, 'CAPACITY_FULL', `Boarding is full (${db.settings.capacity} dogs) for part of these dates.`);
     }
     booking.status = next;
     booking.updatedAt = nowIso();

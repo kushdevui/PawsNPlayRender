@@ -5,12 +5,13 @@
 import { appendFile, multipartConfig, type LocalFile } from '@/lib/attachments';
 import { API_URL, USE_MOCKS, api, getAccessToken } from '../client';
 import {
-  normalizeAuth, normalizeBilling, normalizeBooking, normalizeChecklist, normalizeChecklistListItem, normalizeCurrentWaiver, normalizeDashboard, normalizeDog, normalizeOccupancy,
+  normalizeAuth, normalizeAvailability, normalizeBilling, normalizeBooking, normalizeChecklist, normalizeChecklistListItem, normalizeCurrentWaiver, normalizeDashboard, normalizeDog, normalizeOccupancy,
   normalizeQuestionnaire, normalizeQuestionnaireListItem, normalizeSettings, normalizeUser, normalizeWaiver, normalizeWaiverListItem,
   normalizeWaiverReceipt,
 } from '../normalize';
 import type {
   ApiList, AuthResponse, BillingSummary, Booking, BookingFilters, BookingInput, BookingStatus, PaymentInput,
+  Availability, BookingRequestInput, MyBookingScope, OwnerDogInput,
   Checklist, ChecklistFilters, ChecklistListItem, ChecklistReceipt, ChecklistStatus, ChecklistSubmission,
   DashboardStats, Dog, DogInput, DogStatus, FacilitySettings, ListParams, OccupancyCalendar, Questionnaire, QuestionnaireAnswers,
   QuestionnaireFilters, QuestionnaireListItem, QuestionnaireReceipt, QuestionnaireUpdate, Role, User, UserStatus, CurrentWaiver,
@@ -64,6 +65,24 @@ export const bookingsApi = {
   addPayment: (id: string, body: PaymentInput) => item<Booking>(api.post(`/bookings/${id}/payments`, body), normalizeBooking),
   removePayment: (id: string, paymentId: string) =>
     item<Booking>(api.delete(`/bookings/${id}/payments/${paymentId}`), normalizeBooking),
+};
+
+/**
+ * The dog parent's own dogs and stays (role user, BACKEND_API_SPEC §7.15). Everything is scoped to their dogs
+ * on the server; payments are view only. Availability is day-level (available / few / full).
+ */
+export const customerApi = {
+  dogs: () => list<Dog>(api.get('/me/dogs'), normalizeDog),
+  dog: (id: string) => item<Dog>(api.get(`/me/dogs/${id}`), normalizeDog),
+  createDog: (body: OwnerDogInput) => item<Dog>(api.post('/me/dogs', body), normalizeDog),
+  updateDog: (id: string, body: Partial<OwnerDogInput>) => item<Dog>(api.patch(`/me/dogs/${id}`, body), normalizeDog),
+  bookings: (scope: MyBookingScope = 'all') => list<Booking>(api.get('/me/bookings', { params: { scope } }), normalizeBooking),
+  booking: (id: string) => item<Booking>(api.get(`/me/bookings/${id}`), normalizeBooking),
+  requestBooking: (body: BookingRequestInput) => item<Booking>(api.post('/me/bookings', body), normalizeBooking),
+  cancelRequest: (id: string) => item<Booking>(api.post(`/me/bookings/${id}/cancel`), normalizeBooking),
+  /** Local dates [from, to), 'YYYY-MM-DD'. */
+  availability: (from: string, to: string) =>
+    item<Availability>(api.get('/availability', { params: { from, to } }), normalizeAvailability),
 };
 
 export const settingsApi = {

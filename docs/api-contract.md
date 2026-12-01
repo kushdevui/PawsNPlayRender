@@ -66,6 +66,15 @@ Dates: ISO-8601 UTC strings. The app sends/receives UTC and shows local time.
 | GET | /checklists | admin, staff | `status` = new / reviewed (omit = all), `search` (dog, parent, phone), `page`, `limit`; newest first; items `{id, status, createdAt, parentName, dogName, phone, checkedCount, totalCount}` |
 | GET | /checklists/:id | admin, staff | complete submission: `{id, status, parentName, dogName, phone, items[], checkedCount, totalCount, reviewedBy, reviewedByName, reviewedAt, createdAt, updatedAt}` (app: checklist detail, read-only) |
 | PATCH | /checklists/:id | admin | `{status: new\|reviewed}`; the app sends `{status: 'reviewed'}` (Mark reviewed) |
+| GET | /me/dogs | user | dog parent's own active dogs (`Dog` without `notes`); links team-created dogs with the same phone first |
+| POST | /me/dogs | user | `Dog` fields minus ownerId/ownerName/ownerPhone/status/notes (owner from profile) -> `201 Dog` |
+| GET | /me/dogs/:id | user | own dog only (404 otherwise) |
+| PATCH | /me/dogs/:id | user | partial update, same fields as POST |
+| GET | /me/bookings | user | `scope` = upcoming / past / all; own stays with payments (view only) |
+| POST | /me/bookings | user | `{dogId, checkInDate, checkOutDate, notes?}` (YYYY-MM-DD) -> `201 Booking` status `pending`, source `app`; 422 DOG_ALREADY_BOOKED / CAPACITY_FULL / messages |
+| GET | /me/bookings/:id | user | one own stay |
+| POST | /me/bookings/:id/cancel | user | only while pending (422 INVALID_STATE) |
+| GET | /availability | any signed-in | `from`, `to` (max 92 days) -> `{days[{date, status: available\|few\|full\|past}], checkInTime, checkOutTime, pricePerNight, currency, maxNights}` |
 
 ## File uploads (Phase 2)
 `POST /uploads` multipart `file` (image/* or application/pdf, ≤ 10 MB) -> `{ data: { url, mimeType, size, name } }`.

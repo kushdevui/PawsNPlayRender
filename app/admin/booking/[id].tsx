@@ -32,10 +32,16 @@ export default function BookingDetail() {
     );
   }
 
-  const run = (status: 'checked_in' | 'checked_out' | 'cancelled') => {
+  const run = (status: 'confirmed' | 'checked_in' | 'checked_out' | 'cancelled') => {
     setActionError(null);
     setStatus.mutate({ id: booking.id, status }, { onError: (e) => setActionError(e.message) });
   };
+
+  const confirmDecline = () =>
+    showAlert('Decline request?', `${booking.dog?.name ?? 'This dog'}'s request will be cancelled. Let the dog parent know.`, [
+      { text: 'Keep request', style: 'cancel' },
+      { text: 'Decline', style: 'destructive', onPress: () => run('cancelled') },
+    ]);
 
   const confirmCancel = () =>
     showAlert('Cancel booking?', `${booking.dog?.name ?? 'This dog'}'s stay will be cancelled. This cannot be undone.`, [
@@ -62,7 +68,13 @@ export default function BookingDetail() {
       </Card>
 
       {!!actionError && <InlineAlert message={actionError} />}
-      <StatusActions booking={booking} loading={setStatus.isPending} onRun={run} onCancel={confirmCancel} />
+      {booking.status === 'pending' && (
+        <InlineAlert
+          tone="info"
+          message={`Requested by the dog parent${booking.source === 'app' ? ' in the app' : ''}. It doesn't hold a spot until you confirm it.`}
+        />
+      )}
+      <StatusActions booking={booking} loading={setStatus.isPending} onRun={run} onCancel={booking.status === 'pending' ? confirmDecline : confirmCancel} />
 
       <PaymentCard booking={booking} />
 
@@ -102,9 +114,17 @@ export default function BookingDetail() {
 
 function StatusActions({
   booking, loading, onRun, onCancel,
-}: { booking: Booking; loading: boolean; onRun: (s: 'checked_in' | 'checked_out') => void; onCancel: () => void }) {
+}: { booking: Booking; loading: boolean; onRun: (s: 'confirmed' | 'checked_in' | 'checked_out') => void; onCancel: () => void }) {
   const styles = useStyles();
-  if (booking.status === 'confirmed' || booking.status === 'pending') {
+  if (booking.status === 'pending') {
+    return (
+      <View style={styles.actions}>
+        <Button title="Confirm request" icon="check" onPress={() => onRun('confirmed')} loading={loading} style={styles.flex} fullWidth />
+        <Button title="Decline" variant="danger" onPress={onCancel} style={styles.flex} fullWidth />
+      </View>
+    );
+  }
+  if (booking.status === 'confirmed') {
     return (
       <View style={styles.actions}>
         <Button title="Check in" icon="login" onPress={() => onRun('checked_in')} loading={loading} style={styles.flex} fullWidth />

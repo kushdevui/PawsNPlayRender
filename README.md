@@ -43,7 +43,8 @@ The login screen has quick-fill buttons for these while mocks are on.
 app/                 # routes (Expo Router)
   (auth)/            # /login, /register
   admin/             # Dashboard, Bookings, Dogs, Profile + booking/dog forms
-  user/, staff/      # placeholders (later phases)
+  user/              # dog parent app: home, book a stay, my stays, my dogs, profile
+  staff/             # placeholder (later phase)
 src/
   api/               # axios client, types, endpoint functions, mock adapter
   auth/              # session store, secure token storage, RoleGate, permissions
