@@ -1,0 +1,308 @@
+[
+  {
+    "id": "cl_001",
+    "status": "new",
+    "parentName": "Priya Sharma",
+    "dogName": "Bruno",
+    "phone": "+91 98100 22334",
+    "items": [
+      {
+        "id": "waiver",
+        "section": "Paperwork",
+        "text": "Boarding Consent & Waiver signed",
+        "checked": true
+      },
+      {
+        "id": "questionnaire",
+        "section": "Paperwork",
+        "text": "Know Your Dog questionnaire filled",
+        "checked": true
+      },
+      {
+        "id": "vaccination",
+        "section": "Paperwork",
+        "text": "Vaccination record sent (anti-rabies and combined vaccine, both up to date)",
+        "checked": true
+      },
+      {
+        "id": "deworming",
+        "section": "Paperwork",
+        "text": "Deworming done within the last three months, and the record or date sent",
+        "checked": true
+      },
+      {
+        "id": "emergency",
+        "section": "Paperwork",
+        "text": "Emergency contact shared, and they know they are your contact",
+        "checked": true
+      },
+      {
+        "id": "trial",
+        "section": "Your dog today",
+        "text": "Trial visit done, if this is your dog’s first overnight stay",
+        "checked": true
+      },
+      {
+        "id": "ticks",
+        "section": "Your dog today",
+        "text": "No ticks or fleas (we also check on arrival)",
+        "checked": true
+      },
+      {
+        "id": "heat",
+        "section": "Your dog today",
+        "text": "Not in heat",
+        "checked": true
+      },
+      {
+        "id": "illness",
+        "section": "Your dog today",
+        "text": "No cough, vomiting, loose motions or skin infection in the past week",
+        "checked": true
+      },
+      {
+        "id": "sterilised",
+        "section": "Your dog today",
+        "text": "We know whether your dog is sterilised",
+        "checked": true
+      },
+      {
+        "id": "changes",
+        "section": "Your dog today",
+        "text": "You have told us about anything that has changed since you filled the questionnaire",
+        "checked": true
+      },
+      {
+        "id": "food",
+        "section": "What you are sending with your dog",
+        "text": "Special food or kibble, with how much to give and when",
+        "checked": true
+      },
+      {
+        "id": "treats",
+        "section": "What you are sending with your dog",
+        "text": "Your dog’s own treats",
+        "checked": false
+      },
+      {
+        "id": "meds",
+        "section": "What you are sending with your dog",
+        "text": "Medication, with the name, dose and timing written down",
+        "checked": false
+      },
+      {
+        "id": "bowls",
+        "section": "What you are sending with your dog",
+        "text": "Separate water or food bowls, if you asked for them",
+        "checked": true
+      },
+      {
+        "id": "bed",
+        "section": "What you are sending with your dog",
+        "text": "Bed, blanket or a favourite toy",
+        "checked": false
+      },
+      {
+        "id": "leash",
+        "section": "What you are sending with your dog",
+        "text": "Collar and leash",
+        "checked": true
+      },
+      {
+        "id": "extraMeal",
+        "section": "Confirm with us at drop-off",
+        "text": "Extra meal, if your dog needs one (extra at ₹150 per meal)",
+        "checked": true
+      },
+      {
+        "id": "bath",
+        "section": "Confirm with us at drop-off",
+        "text": "Bath and dry, if you want one (extra at ₹750)",
+        "checked": true
+      },
+      {
+        "id": "separate",
+        "section": "Confirm with us at drop-off",
+        "text": "Whether your dog is to be kept separately from other dogs",
+        "checked": true
+      },
+      {
+        "id": "pickup",
+        "section": "Confirm with us at drop-off",
+        "text": "Pickup date and time (drop-off and pickup are between 10 am and 6 pm; extra time is charged at ₹500 for up to 4 hours or ₹950 for up to 9 hours)",
+        "checked": true
+      },
+      {
+        "id": "updates",
+        "section": "Confirm with us at drop-off",
+        "text": "The number we should send video updates to",
+        "checked": true
+      },
+      {
+        "id": "photos",
+        "section": "Confirm with us at drop-off",
+        "text": "Whether you’re happy for us to share photos and videos of your dog on Instagram and WhatsApp",
+        "checked": true
+      }
+    ],
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "createdAt": "2026-11-30T09:15:00.000Z",
+    "updatedAt": "2026-11-30T09:15:00.000Z",
+    "checkedCount": 20,
+    "totalCount": 23
+  },
+  {
+    "id": "cl_002",
+    "status": "reviewed",
+    "parentName": "Rahul Mehta",
+    "dogName": "Coco",
+    "phone": "98765-11111",
+    "items": [
+      {
+        "id": "waiver",
+        "section": "Paperwork",
+        "text": "Boarding Consent & Waiver signed",
+        "checked": true
+      },
+      {
+        "id": "questionnaire",
+        "section": "Paperwork",
+        "text": "Know Your Dog questionnaire filled",
+        "checked": true
+      },
+      {
+        "id": "vaccination",
+        "section": "Paperwork",
+        "text": "Vaccination record sent (anti-rabies and combined vaccine, both up to date)",
+        "checked": true
+      },
+      {
+        "id": "deworming",
+        "section": "Paperwork",
+        "text": "Deworming done within the last three months, and the record or date sent",
+        "checked": true
+      },
+      {
+        "id": "emergency",
+        "section": "Paperwork",
+        "text": "Emergency contact shared, and they know they are your contact",
+        "checked": true
+      },
+      {
+        "id": "trial",
+        "section": "Your dog today",
+        "text": "Trial visit done, if this is your dog’s first overnight stay",
+        "checked": true
+      },
+      {
+        "id": "ticks",
+        "section": "Your dog today",
+        "text": "No ticks or fleas (we also check on arrival)",
+        "checked": true
+      },
+      {
+        "id": "heat",
+        "section": "Your dog today",
+        "text": "Not in heat",
+        "checked": true
+      },
+      {
+        "id": "illness",
+        "section": "Your dog today",
+        "text": "No cough, vomiting, loose motions or skin infection in the past week",
+        "checked": true
+      },
+      {
+        "id": "sterilised",
+        "section": "Your dog today",
+        "text": "We know whether your dog is sterilised",
+        "checked": true
+      },
+      {
+        "id": "changes",
+        "section": "Your dog today",
+        "text": "You have told us about anything that has changed since you filled the questionnaire",
+        "checked": true
+      },
+      {
+        "id": "food",
+        "section": "What you are sending with your dog",
+        "text": "Special food or kibble, with how much to give and when",
+        "checked": true
+      },
+      {
+        "id": "treats",
+        "section": "What you are sending with your dog",
+        "text": "Your dog’s own treats",
+        "checked": true
+      },
+      {
+        "id": "meds",
+        "section": "What you are sending with your dog",
+        "text": "Medication, with the name, dose and timing written down",
+        "checked": true
+      },
+      {
+        "id": "bowls",
+        "section": "What you are sending with your dog",
+        "text": "Separate water or food bowls, if you asked for them",
+        "checked": true
+      },
+      {
+        "id": "bed",
+        "section": "What you are sending with your dog",
+        "text": "Bed, blanket or a favourite toy",
+        "checked": true
+      },
+      {
+        "id": "leash",
+        "section": "What you are sending with your dog",
+        "text": "Collar and leash",
+        "checked": true
+      },
+      {
+        "id": "extraMeal",
+        "section": "Confirm with us at drop-off",
+        "text": "Extra meal, if your dog needs one (extra at ₹150 per meal)",
+        "checked": true
+      },
+      {
+        "id": "bath",
+        "section": "Confirm with us at drop-off",
+        "text": "Bath and dry, if you want one (extra at ₹750)",
+        "checked": true
+      },
+      {
+        "id": "separate",
+        "section": "Confirm with us at drop-off",
+        "text": "Whether your dog is to be kept separately from other dogs",
+        "checked": true
+      },
+      {
+        "id": "pickup",
+        "section": "Confirm with us at drop-off",
+        "text": "Pickup date and time (drop-off and pickup are between 10 am and 6 pm; extra time is charged at ₹500 for up to 4 hours or ₹950 for up to 9 hours)",
+        "checked": true
+      },
+      {
+        "id": "updates",
+        "section": "Confirm with us at drop-off",
+        "text": "The number we should send video updates to",
+        "checked": true
+      },
+      {
+        "id": "photos",
+        "section": "Confirm with us at drop-off",
+        "text": "Whether you’re happy for us to share photos and videos of your dog on Instagram and WhatsApp",
+        "checked": true
+      }
+    ],
+    "reviewedBy": "u_001",
+    "reviewedAt": "2026-11-28T12:00:00.000Z",
+    "createdAt": "2026-11-28T08:40:00.000Z",
+    "updatedAt": "2026-11-28T12:00:00.000Z",
+    "checkedCount": 23,
+    "totalCount": 23
+  }
+]
