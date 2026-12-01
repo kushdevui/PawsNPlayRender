@@ -1,6 +1,5 @@
 // Drop-off checklist (/checklist), step 3 of the pre-stay flow. Nothing is submitted: ticks live on the device only.
-// DRAFT: every item restates a rule from the Boarding Consent & Waiver (source noted per item) - replace with the
-// final checklist wording when it is ready.
+// Word for word from "Paws N Play: Drop-off Checklist" (final PDF, Dec 2026).
 
 export interface ChecklistItem {
   id: string;
@@ -12,58 +11,70 @@ export interface ChecklistItem {
 export interface ChecklistSection {
   id: string;
   title: string;
+  /** Italic line under the section title (optional). */
+  note?: string;
   items: ChecklistItem[];
 }
 
 export const checklistText = {
   pageTitle: "Drop-off checklist | Paws N' Play",
-  heading: 'Drop-off checklist',
-  intro: 'Run through this on the day, so nothing gets left behind. Nothing to submit - tick things off as you go.',
+  heading: 'Drop-off Checklist',
+  intro:
+    'A quick list to run through on drop-off day. You don’t need to send it back. It is here so that you and we are both sure nothing was missed.',
   allDone: 'All done. See you at drop-off!',
   reset: 'Clear ticks',
 };
 
 export const checklistSections: ChecklistSection[] = [
   {
-    id: 'before',
-    title: 'Before you leave home',
+    id: 'paperwork',
+    title: 'Paperwork',
     items: [
-      // Waiver, Part A: Ticks and fleas
-      { id: 'ticks', text: 'Your dog is free of ticks and fleas', hint: 'Give them a quick check. If you find any, please wait until they are clear.' },
-      // Waiver, Part A: Recent illness
-      { id: 'illness', text: 'No cough, vomiting, loose motions or skin infection in the past week', hint: 'If there was, tell us before you come.' },
-      // Waiver, Part A: Heat
-      { id: 'heat', text: 'Your dog is not in heat', hint: 'We do not take female dogs who are in heat.' },
-      // Waiver, Part A: Vaccinations / Deworming
-      { id: 'records', text: 'We have a copy of the vaccination and deworming record', hint: 'Dewormed within the last three months.' },
-      // Steps 1 and 2
-      { id: 'forms', text: 'The consent form is signed and the Know Your Dog questionnaire is sent' },
+      { id: 'waiver', text: 'Boarding Consent & Waiver signed' },
+      { id: 'questionnaire', text: 'Know Your Dog questionnaire filled' },
+      { id: 'vaccination', text: 'Vaccination record sent (anti-rabies and combined vaccine, both up to date)' },
+      { id: 'deworming', text: 'Deworming done within the last three months, and the record or date sent' },
+      { id: 'emergency', text: 'Emergency contact shared, and they know they are your contact' },
     ],
   },
   {
-    id: 'pack',
-    title: 'What to pack',
+    id: 'today',
+    title: 'Your dog today',
     items: [
-      // Waiver, Part A: Food
-      { id: 'food', text: 'Food, kibble or treats, if your dog has a special diet', hint: 'Tell us how much to give and when.' },
-      // Questionnaire: medication (name, dose and timing)
+      { id: 'trial', text: 'Trial visit done, if this is your dog’s first overnight stay' },
+      { id: 'ticks', text: 'No ticks or fleas (we also check on arrival)' },
+      { id: 'heat', text: 'Not in heat' },
+      { id: 'illness', text: 'No cough, vomiting, loose motions or skin infection in the past week' },
+      { id: 'sterilised', text: 'We know whether your dog is sterilised' },
+      { id: 'changes', text: 'You have told us about anything that has changed since you filled the questionnaire' },
+    ],
+  },
+  {
+    id: 'sending',
+    title: 'What you are sending with your dog',
+    note: 'Tick only what applies, and please label everything.',
+    items: [
+      { id: 'food', text: 'Special food or kibble, with how much to give and when' },
+      { id: 'treats', text: 'Your dog’s own treats' },
       { id: 'meds', text: 'Medication, with the name, dose and timing written down' },
-      // Waiver, Part A: Water
-      { id: 'bowls', text: 'Their own food or water bowls, if you asked for separate ones' },
-      // Waiver, Part B: Belongings
-      { id: 'labels', text: 'A label on everything you send', hint: 'Toys, beds, collars and bowls.' },
+      { id: 'bowls', text: 'Separate water or food bowls, if you asked for them' },
+      { id: 'bed', text: 'Bed, blanket or a favourite toy' },
+      { id: 'leash', text: 'Collar and leash' },
     ],
   },
   {
-    id: 'dropoff',
-    title: 'At drop-off',
+    id: 'confirm',
+    title: 'Confirm with us at drop-off',
     items: [
-      // Waiver, Part B: Emergency contact
-      { id: 'contact', text: 'Your emergency contact knows, and can be reached during the stay' },
-      // Waiver, Part B: Pickup / Stays beyond your booking
-      { id: 'pickup', text: 'You have confirmed the pickup date with us', hint: 'Time beyond your booking is charged as per our rate card.' },
-      // Waiver, Part A: Check at drop-off
-      { id: 'check', text: 'A few minutes for our arrival check', hint: 'We look over every dog for ticks, signs of illness and heat.' },
+      { id: 'extraMeal', text: 'Extra meal, if your dog needs one (extra at ₹150 per meal)' },
+      { id: 'bath', text: 'Bath and dry, if you want one (extra at ₹750)' },
+      { id: 'separate', text: 'Whether your dog is to be kept separately from other dogs' },
+      {
+        id: 'pickup',
+        text: 'Pickup date and time (drop-off and pickup are between 10 am and 6 pm; extra time is charged at ₹500 for up to 4 hours or ₹950 for up to 9 hours)',
+      },
+      { id: 'updates', text: 'The number we should send video updates to' },
+      { id: 'photos', text: 'Whether you’re happy for us to share photos and videos of your dog on Instagram and WhatsApp' },
     ],
   },
 ];

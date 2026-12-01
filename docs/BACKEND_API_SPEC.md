@@ -595,7 +595,7 @@ The app then saves `{ kind, name, uri: url, mimeType, size, uploadedAt }` into `
 ### 7.12 Questionnaires ("Know Your Dog")
 
 > The form screen lives in the app (public route `/know-your-dog`, no login) and posts here. It follows the
-> "Paws N Play: Know Your Dog Questionnaire" (Nov 2026, 9 sections). Admins read submissions in the app at
+> "Paws N Play: Know Your Dog Questionnaire" (final, Dec 2026, 9 sections). Admins read submissions in the app at
 > `/admin/forms` (list) and `/admin/forms/[id]` (detail). The detail is **read-only** (the dog parent fills it) and is
 > loaded with **one call**, `GET /questionnaires/:id`; the only action is **Mark reviewed** (`PATCH` status).
 
@@ -617,11 +617,12 @@ field 40-2000 characters as on the page):
   - Food: `homeDiet, avoidFoods, eatingStyle`
   - With other dogs and with people: `otherDogs, withPeople, fightHistory, biteHistory, boardingBefore`
   - Triggers and quirks: `foodGuarding, toyGuarding, placeGuarding, noiseFear, aloneBehaviour, handlingDislikes,
-    escapeRisk, barking, eatsObjects, calmingTips`
+    escapeRisk, barking, eatsObjects, chewing, calmingTips`
   - Routine: `sleep, toilet, exercise, anythingElse`
-  - Your requests for this stay: `trialVisit, specialFood, sendingItems`
-- **Optional yes/no:** `standardMealOk` (Food); `keepSeparate, extraMeal` (extra ₹150 per meal), `ownBowls`,
-  `bath` (extra ₹750) (Your requests for this stay). **Dates** (`YYYY-MM-DD`): `rabiesDate, comboVaccineDate,
+  - Your requests for this stay: `stayDates` (drop-off and pickup dates and times), `trialVisit`, `trialPreferredTime`,
+    `specialFood`, `sendingItems`, `updatesNumber` (number for video updates, max 30)
+- **Optional yes/no:** `puppyVaccinesDone` (Health: puppy's first course of vaccinations complete); `standardMealOk` (Food); `keepSeparate, extraMeal` (extra ₹150 per meal), `ownBowls`,
+  `bath` (extra ₹750), `photosOk` (OK to share photos and videos on Instagram and WhatsApp) (Your requests for this stay). **Dates** (`YYYY-MM-DD`): `rabiesDate, comboVaccineDate,
   dewormingDate, signDate`.
 - **Earlier form (before Nov 2026):** `with_<key>` / `with_<key>_note` ratings and `breedsDislike` are no longer
   accepted (dropped like any unknown key). Stored submissions keep them; the app shows them under "Earlier form answers".

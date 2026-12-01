@@ -1,9 +1,9 @@
 {
   "current": {
-    "version": "2026-11-30",
-    "contentHash": "mock-2026-11-30-0002",
+    "version": "2026-12-01",
+    "contentHash": "mock-2026-12-01-0001",
     "content": {
-      "version": "2026-11-30",
+      "version": "2026-12-01",
       "title": "Paws N Play: Boarding Consent & Waiver",
       "intro": [
         "Please read this before your dog’s first stay with us. It takes about five minutes.",
@@ -79,8 +79,13 @@
             {
               "type": "card",
               "title": "Trial visit, strongly recommended.",
-              "text": "Before a first overnight stay, bring your dog for one visit of 3 to 4 hours so they get to know the space, the staff and the other dogs. Booking ahead leaves time for this. Regular guests don’t need one.",
-              "note": "Trial visits are charged as per our rate card: ₹400 for a half day (up to 4 hours) or ₹750 for a full day (up to 9 hours)."
+              "text": "Before a first overnight stay, bring your dog for at least one visit of 3 to 4 hours. Booking ahead leaves time for this. Regular guests don’t need one.",
+              "note": "Trial visits are booked ahead and charged as per our rate card: ₹400 for up to 4 hours or ₹750 for up to 9 hours.",
+              "items": [
+                "**Why it matters.** A new place, new people and a group of resident dogs is a lot to take in at once. A trial lets your dog meet everyone calmly before their first night, and shows us how they settle so we can plan their room and playmates.",
+                "**One visit, sometimes two.** One trial is the minimum. Depending on how your dog settles, we may recommend a second one. We can only tell after we have seen them on the first visit.",
+                "**Start between 10 am and 2 pm.** Dogs need daylight hours together to get used to each other, so the earlier you start, the more time your dog gets with the resident dogs. Evenings are not recommended: resident dogs have their guard up and are more territorial then, so a first meeting is less likely to go well."
+              ]
             },
             {
               "type": "card",
@@ -245,16 +250,16 @@
             },
             {
               "type": "rates",
-              "title": "Stays beyond your booking",
-              "text": "Any time your dog stays beyond what you have booked and paid for is charged as per our rate card. For example:",
+              "title": "Drop-off, pickup and extra time",
+              "text": "Drop-off and pickup are between 10 am and 6 pm. If you need an earlier or later time, please reach out in advance and we will try to accommodate you if possible. Any time your dog stays beyond what you have booked and paid for is charged at our walk-in rates:",
               "items": [
                 {
-                  "price": "₹400",
-                  "label": "Half day, up to 4 hours"
+                  "price": "₹500",
+                  "label": "Up to 4 hours"
                 },
                 {
-                  "price": "₹750",
-                  "label": "Full day of daycare, up to 9 hours"
+                  "price": "₹950",
+                  "label": "Up to 9 hours"
                 }
               ]
             }

@@ -10,7 +10,7 @@ import { NextStep, StepPill, WhatsAppHelp } from '@/features/public/PublicSteps'
 import { useDocumentTitle } from '@/lib/documentTitle';
 import { makeStyles, useTheme } from '@/theme';
 
-const STORAGE_KEY = 'pnp.checklist.v1';
+const STORAGE_KEY = 'pnp.checklist.v2'; // v2 = final PDF items (old ticks don't carry over)
 const TOTAL = checklistSections.reduce((n, s) => n + s.items.length, 0);
 
 // Light per-device memory on web only; any storage error just means ticks aren't remembered.
@@ -60,6 +60,9 @@ export default function ChecklistScreen() {
             <Card key={section.id}>
               <View style={styles.section}>
                 <AppText variant="subheading" accessibilityRole="header">{section.title}</AppText>
+                {!!section.note && (
+                  <AppText variant="body" color="textMuted" style={styles.note}>{section.note}</AppText>
+                )}
                 {section.items.map((item) => (
                   <CheckboxField
                     key={item.id}
@@ -67,7 +70,7 @@ export default function ChecklistScreen() {
                     value={!!ticks[item.id]}
                     onChange={(v) => setTicks((t) => ({ ...t, [item.id]: v }))}
                   >
-                    <AppText variant="bodyStrong">{item.text}</AppText>
+                    <AppText variant="body">{item.text}</AppText>
                     {!!item.hint && <AppText variant="caption">{item.hint}</AppText>}
                   </CheckboxField>
                 ))}
@@ -108,6 +111,7 @@ const useStyles = makeStyles((t) => ({
   hero: { alignItems: 'center', gap: t.spacing.md, paddingTop: t.spacing.xxl, paddingBottom: t.spacing.sm },
   intro: { maxWidth: t.sizes.contentMaxWidth * 0.7 },
   section: { gap: t.spacing.xs },
+  note: { fontStyle: 'italic', marginBottom: t.spacing.xs },
   progress: { gap: t.spacing.sm },
   center: { alignSelf: 'center' },
   footer: { paddingTop: t.spacing.lg, paddingBottom: t.spacing.xxl },

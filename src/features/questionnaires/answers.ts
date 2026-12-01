@@ -41,9 +41,12 @@ const SAFETY_KEYS = new Set([
   'skinIssues',
   'otherDogs',
   'withPeople',
+  'chewing',
 ]);
 /** Yes/no answers the team must act on before the stay when the answer is "yes". */
 const ACT_ON_YES = new Set(['keepSeparate', 'extraMeal', 'ownBowls', 'bath']);
+/** Yes/no answers the team must act on when the answer is "no" (no photos online; puppy not fully vaccinated). */
+const ACT_ON_NO = new Set(['photosOk', 'puppyVaccinesDone']);
 /** "No", "None", "Nil", "N/A" ... mean nothing to flag. */
 const NEGATIVE = /^(no|none|nil|na|n\/a|nope|never|nothing|not really|no issues?|fine|good|friendly)\.?$/i;
 export const isMeaningful = (v: string) => !!v.trim() && !NEGATIVE.test(v.trim());
@@ -59,7 +62,8 @@ const fieldRow = (f: FieldDef, answers: QuestionnaireAnswers): AnswerRow | null 
     }
     case 'choice': {
       const v = asText(answers[f.key]);
-      return { key: f.key, label: f.label, value: f.options.find((o) => o.value === v)?.label ?? v, warn: ACT_ON_YES.has(f.key) && v === 'yes' };
+      const warn = (ACT_ON_YES.has(f.key) && v === 'yes') || (ACT_ON_NO.has(f.key) && v === 'no');
+      return { key: f.key, label: f.label, value: f.options.find((o) => o.value === v)?.label ?? v, warn };
     }
     case 'date': {
       const v = asText(answers[f.key]);

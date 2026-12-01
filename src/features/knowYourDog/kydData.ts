@@ -106,7 +106,8 @@ export const kydSections: KydSection[] = [
     fields: [
       date('rabiesDate', 'Date of last anti-rabies vaccination', { half: true }),
       date('comboVaccineDate', 'Date of last combined vaccination', { hint: '7-in-1 or similar', half: true }),
-      date('dewormingDate', 'Date of last deworming', { half: true }),
+      choice('puppyVaccinesDone', 'If your dog is a puppy: has their full first course of vaccinations been completed?', YES_NO),
+      date('dewormingDate', 'Date of last deworming', { hint: 'Should be within the last three months', half: true }),
       text('tickFlea', 'Tick and flea prevention used, and when', 200, { hint: 'Spot-on / chewable / collar / tick bath / none' }),
       text('skinIssues', 'Any ticks, fleas or skin problems right now?', 300),
       text('recentIllness', 'Any illness in the past week?', 300, { hint: 'Cough, vomiting, loose motions' }),
@@ -120,7 +121,7 @@ export const kydSections: KydSection[] = [
   {
     n: 4,
     title: 'Food',
-    note: 'Our standard meals are **rice and chicken cooked with a seasonal vegetable, twice a day, plus treats**.',
+    note: 'Our standard meals are **two fresh meals a day of rice and chicken cooked with a seasonal vegetable such as carrot or pumpkin, plus treats through the day**.',
     fields: [
       text('homeDiet', 'What does your dog eat at home, and how many meals a day?', 500, { multiline: true }),
       choice('standardMealOk', 'Is our standard meal fine for your dog?', YES_NO),
@@ -159,6 +160,10 @@ export const kydSections: KydSection[] = [
       text('escapeRisk', 'Does your dog try to escape?', 300, { hint: 'Jumping walls, digging, bolting through open doors or gates' }),
       text('barking', 'Does your dog bark a lot, and at what?', 300),
       text('eatsObjects', "Does your dog eat things they shouldn't?", 300, { hint: 'Stones, socks, plastic' }),
+      text('chewing', 'Does your dog chew or teethe on things such as beds, cushions, furniture or wires?', 500, {
+        multiline: true,
+        hint: 'Tell us about their chewing habits so we can dog-proof their room in advance, for example with a mattress instead of a bed',
+      }),
       text('calmingTips', 'What calms your dog down when they are stressed?', 300),
     ],
   },
@@ -175,11 +180,18 @@ export const kydSections: KydSection[] = [
   {
     n: 8,
     title: 'Your requests for this stay',
-    note: 'These match the lines in italics in the Boarding Consent & Waiver. Anything marked **extra** is charged on top of the boarding rate.',
+    note: 'These match the highlighted points in the Boarding Consent & Waiver. Anything marked **extra** is charged on top of the boarding rate.',
     fields: [
+      text('stayDates', 'Your drop-off and pickup dates and times', 500, {
+        multiline: true,
+        hint: 'Between 10 am and 6 pm. If you need an earlier or later time, tell us here and we will try to accommodate you if possible. Any time beyond what you have booked and paid for is charged at our walk-in rates: ₹500 for up to 4 hours, ₹950 for up to 9 hours',
+      }),
       text('trialVisit', 'Has your dog done a trial visit with us? If not, would you like to book one before the stay?', 300, {
         multiline: true,
-        hint: 'Strongly recommended before a first overnight stay',
+        hint: 'Strongly recommended before a first overnight stay; booked ahead and charged as per our rate card at ₹400 for up to 4 hours or ₹750 for up to 9 hours',
+      }),
+      text('trialPreferredTime', 'Preferred day and start time for the trial visit', 200, {
+        hint: 'We recommend starting between 10 am and 2 pm, so your dog has more daylight time with the resident dogs',
       }),
       choice('keepSeparate', 'Do you want your dog kept separately from other dogs?', YES_NO, { hint: 'We can only arrange this in advance' }),
       text('specialFood', 'Does your dog need a special diet, a particular kibble or their own treats?', 500, {
@@ -189,7 +201,12 @@ export const kydSections: KydSection[] = [
       choice('extraMeal', 'Does your dog need an extra meal?', YES_NO, { hint: 'Extra at ₹150 per meal' }),
       choice('ownBowls', 'Do you want separate water or food bowls for your dog?', YES_NO, { hint: 'The bowls are to be provided by you' }),
       choice('bath', 'Would you like a basic bath and dry?', YES_NO, { hint: 'Extra at ₹750, no haircuts' }),
-      text('sendingItems', 'What are you sending with your dog?', 500, { multiline: true, hint: 'Food, treats, medication, bowls, bed, toys' }),
+      text('sendingItems', 'What are you sending with your dog?', 500, {
+        multiline: true,
+        hint: 'Food, treats, medication, bowls, bed, toys; please label anything you send',
+      }),
+      choice('photosOk', 'Are you happy for us to share photos and videos of your dog on our Instagram and WhatsApp?', YES_NO),
+      text('updatesNumber', 'Which number should we send video updates to?', 30, { phone: true, autoComplete: 'tel' }),
     ],
   },
   {
@@ -210,7 +227,7 @@ export const kydSections: KydSection[] = [
 export const kydIntro = {
   title: 'Know Your Dog',
   paragraphs: [
-    'This is step two of confirming your booking, after the Boarding Consent & Waiver. Please fill it once for each dog. It takes about five minutes.',
+    'This is step two of confirming your booking, after the Boarding Consent & Waiver. Please fill it once for each dog, before their first drop-off. It takes about five minutes.',
     'The more we know about your dog, the better we can plan their room, their playmates and their day, and the lower the chance of an accident. There are no wrong answers, and nothing here will get your dog turned away without a conversation first.',
   ],
   pill: 'Step 2 of 3 · About 5 minutes',
