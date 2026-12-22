@@ -1,17 +1,18 @@
-import { Tabs } from 'expo-router';
+import { Stack } from 'expo-router';
 import { RoleGate } from '@/auth/RoleGate';
-import { tabIcon } from '@/components/TabIcon';
-import { colors } from '@/theme';
+import { useStackScreenOptions } from '@/components/navigation';
 
+// Dog parent's app (role user): tabs + stack screens for details on top.
 export default function UserLayout() {
+  const screenOptions = useStackScreenOptions();
   return (
     <RoleGate allow={['user']}>
-      <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary }}>
-        <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: tabIcon('home-outline') }} />
-        <Tabs.Screen name="pets" options={{ title: 'My Pets', tabBarIcon: tabIcon('paw-outline') }} />
-        <Tabs.Screen name="bookings" options={{ title: 'Bookings', tabBarIcon: tabIcon('calendar-outline') }} />
-        <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: tabIcon('person-outline') }} />
-      </Tabs>
+      <Stack screenOptions={screenOptions}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="dog/new" options={{ title: 'Add your dog' }} />
+        <Stack.Screen name="dog/[id]" options={{ title: 'Dog' }} />
+        <Stack.Screen name="booking/[id]" options={{ title: 'Stay' }} />
+      </Stack>
     </RoleGate>
   );
 }

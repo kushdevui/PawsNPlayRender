@@ -7,18 +7,47 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_USE_MOCKS": "true" }
+      "env": {
+        "EXPO_PUBLIC_USE_MOCKS": "false",
+        "EXPO_PUBLIC_API_URL": "http://localhost:4000/api/v1",
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyCFloFN5h0jPM6uFanR8OxKSh9nD-V8ycQ",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "pawsnplay-62a36.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "pawsnplay-62a36",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:377345102008:web:00efc393c70f6f82fae44d"
+      }
     },
     "preview": {
       "distribution": "internal",
-      "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_USE_MOCKS": "true" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_USE_MOCKS": "true"
+      }
+    },
+    "apk": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_USE_MOCKS": "false",
+        "EXPO_PUBLIC_API_URL": "https://pawsnplaywithme.com/api/v1",
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyCFloFN5h0jPM6uFanR8OxKSh9nD-V8ycQ",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "pawsnplay-62a36.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "pawsnplay-62a36",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:377345102008:web:00efc393c70f6f82fae44d"
+      }
     },
     "production": {
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_USE_MOCKS": "false",
-        "EXPO_PUBLIC_API_URL": "https://api.pawsnplay.com/api/v1"
+        "EXPO_PUBLIC_API_URL": "https://pawsnplaywithme.com/api/v1",
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyCFloFN5h0jPM6uFanR8OxKSh9nD-V8ycQ",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "pawsnplay-62a36.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "pawsnplay-62a36",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:377345102008:web:00efc393c70f6f82fae44d"
       }
     }
   },

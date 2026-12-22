@@ -14,6 +14,8 @@ interface SessionState {
   bootstrap: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (body: { name: string; email: string; password: string; phone?: string }) => Promise<void>;
+  /** Phone + OTP login: start the session from tokens the API returned. */
+  startWithAuth: (auth: AuthResponse) => Promise<void>;
   signOut: () => Promise<void>;
   setUser: (user: User) => void;
 }
@@ -46,6 +48,8 @@ export const useSession = create<SessionState>((set, get) => {
     signIn: async (email, password) => startSession(await authApi.login(email.trim(), password)),
 
     signUp: async (body) => startSession(await authApi.register(body)),
+
+    startWithAuth: (auth) => startSession(auth),
 
     signOut: async () => {
       if (get().status === 'signedIn') authApi.logout().catch(() => {});
