@@ -6,7 +6,9 @@ import settingsJson from '../../../mock/data/settings.json';
 import questionnairesJson from '../../../mock/data/questionnaires.json';
 import waiversJson from '../../../mock/data/waivers.json';
 import checklistsJson from '../../../mock/data/checklists.json';
-import type { Booking, Checklist, CurrentWaiver, Dog, FacilitySettings, Questionnaire, User, Waiver } from '../types';
+import noticesJson from '../../../mock/data/notices.json';
+import dateRulesJson from '../../../mock/data/dateRules.json';
+import type { Booking, Checklist, CurrentWaiver, DateRule, Notice, Dog, FacilitySettings, Questionnaire, User, Waiver } from '../types';
 
 export type MockUser = User & { password: string };
 /** Stored booking = API booking without the joined `dog` summary and derived payment totals. */
@@ -27,6 +29,10 @@ export const db = {
   waivers: clone<StoredWaiver[]>(waiversJson.signed),
   /** Drop-off checklists (stored with counts; reviewedByName is added on read). */
   checklists: clone<Omit<Checklist, 'reviewedByName'>[]>(checklistsJson),
+  /** Notice board (`active` is worked out on read). */
+  notices: clone<Omit<Notice, 'active'>[]>(noticesJson),
+  /** Closed dates and special capacity. */
+  dateRules: clone<DateRule[]>(dateRulesJson),
 };
 
 export const resetDb = () => {
@@ -38,6 +44,8 @@ export const resetDb = () => {
   db.waiverCurrent = clone(waiversJson.current);
   db.waivers = clone(waiversJson.signed);
   db.checklists = clone(checklistsJson);
+  db.notices = clone(noticesJson);
+  db.dateRules = clone(dateRulesJson);
 };
 
 let seq = 1000;

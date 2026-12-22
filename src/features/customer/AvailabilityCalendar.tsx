@@ -24,6 +24,7 @@ export const dayStatusLabel: Record<DayStatus, string> = {
   available: 'Available',
   few: 'Few spots left',
   full: 'Full',
+  closed: 'Closed',
   past: 'Past',
 };
 
@@ -32,6 +33,7 @@ const colorsFor = (t: AppTheme, status: DayStatus) =>
     available: { bg: t.colors.successSoft, fg: t.colors.text },
     few: { bg: t.colors.warningSoft, fg: t.colors.text },
     full: { bg: t.colors.dangerSoft, fg: t.colors.textMuted },
+    closed: { bg: t.colors.surfaceMuted, fg: t.colors.textSubtle },
     past: { bg: t.colors.surface, fg: t.colors.textSubtle },
   })[status];
 
@@ -61,10 +63,10 @@ export function AvailabilityCalendar({ value, onChange, maxNights = 60 }: Props)
     return toWeeks<{ date: string; status: DayStatus }>([...blanks, ...(data?.days ?? [])]);
   }, [data, month]);
 
-  /** A full night between check-in and check-out (the check-out day is not a night). */
-  const firstFullNight = (checkIn: string, checkOut: string) => {
+  /** A full or closed night between check-in and check-out (the check-out day is not a night). */
+  const firstBlockedNight = (checkIn: string, checkOut: string) => {
     for (const [date, status] of statusOf) {
-      if (date >= checkIn && date < checkOut && status === 'full') return date;
+      if (date >= checkIn && date < checkOut && (status === 'full' || status === 'closed')) return { date, status };
     }
     return null;
   };
@@ -76,13 +78,15 @@ export function AvailabilityCalendar({ value, onChange, maxNights = 60 }: Props)
     const choosingCheckOut = !!checkIn && !checkOut && date > checkIn;
     if (!choosingCheckOut) {
       if (status === 'full') return setHint('That day is full. Please choose another check-in day.');
+      if (status === 'closed') return setHint('We are closed that day. Please choose another check-in day.');
       return onChange({ checkIn: date, checkOut: null });
     }
     if (nightsIn(checkIn!, date) > maxNights) {
       return setHint(`For stays longer than ${maxNights} nights, please contact us.`);
     }
-    if (firstFullNight(checkIn!, date)) {
-      return setHint('One of those nights is full. Please choose other dates.');
+    const blocked = firstBlockedNight(checkIn!, date);
+    if (blocked) {
+      return setHint(blocked.status === 'closed' ? 'We are closed on one of those nights. Please choose other dates.' : 'One of those nights is full. Please choose other dates.');
     }
     onChange({ checkIn, checkOut: date });
   };
@@ -136,7 +140,7 @@ export function AvailabilityCalendar({ value, onChange, maxNights = 60 }: Props)
                     >
                       <AppText
                         variant="caption"
-                        style={[styles.dayNum, { color: isEnd ? theme.colors.onSecondary : c.fg }, day.status === 'full' && !isEnd && styles.struck]}
+                        style={[styles.dayNum, { color: isEnd ? theme.colors.onSecondary : c.fg }, (day.status === 'full' || day.status === 'closed') && !isEnd && styles.struck]}
                       >
                         {Number(day.date.slice(8))}
                       </AppText>
@@ -151,6 +155,7 @@ export function AvailabilityCalendar({ value, onChange, maxNights = 60 }: Props)
             <Legend color={theme.colors.successSoft} label="Available" />
             <Legend color={theme.colors.warningSoft} label="Few left" />
             <Legend color={theme.colors.dangerSoft} label="Full" />
+            <Legend color={theme.colors.surfaceMuted} label="Closed" />
           </View>
           <AppText variant="caption" align="center">
             {!value.checkIn ? 'Tap your check-in day' : !value.checkOut ? 'Now tap your check-out day' : 'Tap a day to change your dates'}

@@ -5,13 +5,13 @@
 import { appendFile, multipartConfig, type LocalFile } from '@/lib/attachments';
 import { API_URL, USE_MOCKS, api, getAccessToken } from '../client';
 import {
-  normalizeAuth, normalizeAvailability, normalizeBilling, normalizeBooking, normalizeChecklist, normalizeChecklistListItem, normalizeCurrentWaiver, normalizeDashboard, normalizeDog, normalizeOccupancy,
+  normalizeAuth, normalizeAvailability, normalizeDateRule, normalizeNotice, normalizeBilling, normalizeBooking, normalizeChecklist, normalizeChecklistListItem, normalizeCurrentWaiver, normalizeDashboard, normalizeDog, normalizeOccupancy,
   normalizeQuestionnaire, normalizeQuestionnaireListItem, normalizeSettings, normalizeUser, normalizeWaiver, normalizeWaiverListItem,
   normalizeWaiverReceipt,
 } from '../normalize';
 import type {
   ApiList, AuthResponse, BillingSummary, Booking, BookingFilters, BookingInput, BookingStatus, PaymentInput,
-  Availability, BookingRequestInput, MyBookingScope, OwnerDogInput,
+  Availability, BookingRequestInput, DateRule, DateRuleInput, Notice, NoticeInput, MyBookingScope, OwnerDogInput,
   Checklist, ChecklistFilters, ChecklistListItem, ChecklistReceipt, ChecklistStatus, ChecklistSubmission,
   DashboardStats, Dog, DogInput, DogStatus, FacilitySettings, ListParams, OccupancyCalendar, Questionnaire, QuestionnaireAnswers,
   QuestionnaireFilters, QuestionnaireListItem, QuestionnaireReceipt, QuestionnaireUpdate, Role, User, UserStatus, CurrentWaiver,
@@ -83,6 +83,21 @@ export const customerApi = {
   /** Local dates [from, to), 'YYYY-MM-DD'. */
   availability: (from: string, to: string) =>
     item<Availability>(api.get('/availability', { params: { from, to } }), normalizeAvailability),
+};
+
+/** Closed dates and special capacity (BACKEND_API_SPEC §7.16). Read: admin + staff. Change: admin. */
+export const calendarRulesApi = {
+  list: (params?: { from?: string; to?: string }) => list<DateRule>(api.get('/calendar-rules', { params }), normalizeDateRule),
+  create: (body: DateRuleInput) => item<DateRule>(api.post('/calendar-rules', body), normalizeDateRule),
+  remove: (id: string) => api.delete(`/calendar-rules/${id}`),
+};
+
+/** Notice board: everyone signed in reads (dog parents get current notices); admin posts, edits, deletes. */
+export const noticesApi = {
+  list: () => list<Notice>(api.get('/notices'), normalizeNotice),
+  create: (body: NoticeInput) => item<Notice>(api.post('/notices', body), normalizeNotice),
+  update: (id: string, body: Partial<NoticeInput>) => item<Notice>(api.patch(`/notices/${id}`, body), normalizeNotice),
+  remove: (id: string) => api.delete(`/notices/${id}`),
 };
 
 export const settingsApi = {

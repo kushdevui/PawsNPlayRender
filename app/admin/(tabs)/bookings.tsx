@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import type { BookingStatus } from '@/api/types';
-import { AppText, Button, Calendar, Chip, Fab, MonthSwitcher, Screen, SelectSheet, Sheet, StateView } from '@/components/common';
+import { AppText, Button, Calendar, Card, Chip, Fab, Icon, MonthSwitcher, Screen, SelectSheet, Sheet, StateView } from '@/components/common';
 import { BookingCard } from '@/features/bookings/BookingCard';
 import { useBookings } from '@/features/bookings/hooks';
 import { BOOKING_STATUS_FILTERS } from '@/features/bookings/status';
@@ -34,6 +34,9 @@ export default function AdminBookings() {
   }, [data, dogId]);
   // Unfiltered dog history for the summary card (status chips shouldn't change totals).
   const dogHistory = useBookings({ dogId: dogId ?? undefined }, { enabled: !!dogId });
+  // Requests from dog parents for any dates (the month filter would hide future ones).
+  const requests = useBookings({ status: 'pending' });
+  const requestCount = requests.data?.meta.total ?? requests.data?.data.length ?? 0;
 
   const summary = useMemo(() => {
     const checkedIn = bookings.filter((b) => b.status === 'checked_in').length;
@@ -44,6 +47,18 @@ export default function AdminBookings() {
   const header = (
     <View style={styles.header}>
       <AppText variant="heading">Bookings</AppText>
+      {requestCount > 0 && (
+        <Card onPress={() => router.push('/admin/requests')} style={styles.requests} accessibilityLabel={`${requestCount} stay requests waiting`}>
+          <View style={styles.requestsRow}>
+            <Icon name="calendar-question" color="warning" />
+            <View style={styles.flex}>
+              <AppText variant="bodyStrong">{`${plural(requestCount, 'stay request')} waiting`}</AppText>
+              <AppText variant="caption">From dog parents, any dates · tap to confirm or decline</AppText>
+            </View>
+            <Icon name="chevron-right" color="textMuted" />
+          </View>
+        </Card>
+      )}
       {!dogId && (
         <MonthSwitcher
           month={month}
@@ -142,6 +157,9 @@ export default function AdminBookings() {
 }
 
 const useStyles = makeStyles((t) => ({
+  requests: { backgroundColor: t.colors.warningSoft, borderColor: t.colors.warning },
+  requestsRow: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm },
+  flex: { flex: 1 },
   screen: { paddingHorizontal: 0, paddingBottom: 0 },
   header: { paddingHorizontal: t.spacing.xl, gap: t.spacing.sm, paddingBottom: t.spacing.sm },
   chips: { gap: t.spacing.sm, paddingVertical: t.spacing.xs },

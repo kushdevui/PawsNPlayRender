@@ -1,14 +1,17 @@
-// Stay requests from dog parents (status pending, any dates), soonest first. Tap to confirm or decline.
+// Stay requests from dog parents (status pending, any dates), soonest first. Confirm or decline on the card,
+// or tap for the full booking.
 import { FlatList, View } from 'react-native';
 import { router } from 'expo-router';
 import { AppText, Screen, StateView } from '@/components/common';
-import { BookingCard } from '@/features/bookings/BookingCard';
+import { usePermission } from '@/auth/permissions';
+import { RequestCard } from '@/features/bookings/RequestCard';
 import { useBookings } from '@/features/bookings/hooks';
 import { makeStyles } from '@/theme';
 import { plural } from '@/utils/format';
 
 export default function AdminRequests() {
   const styles = useStyles();
+  const can = usePermission();
   const { data, isLoading, error, refetch, isRefetching } = useBookings({ status: 'pending' });
   const requests = data?.data ?? [];
 
@@ -29,7 +32,11 @@ export default function AdminRequests() {
           refreshing={isRefetching}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => (
-            <BookingCard booking={item} onPress={() => router.push({ pathname: '/admin/booking/[id]', params: { id: item.id } })} />
+            <RequestCard
+              booking={item}
+              canManage={can('bookings.manage')}
+              onOpen={() => router.push({ pathname: '/admin/booking/[id]', params: { id: item.id } })}
+            />
           )}
         />
       )}
@@ -40,5 +47,5 @@ export default function AdminRequests() {
 const useStyles = makeStyles((t) => ({
   screen: { paddingHorizontal: 0, paddingBottom: 0 },
   header: { paddingHorizontal: t.spacing.xl, gap: t.spacing.sm },
-  list: { gap: t.spacing.md, paddingHorizontal: t.spacing.xl, paddingTop: t.spacing.sm, paddingBottom: t.spacing.xxxl },
+  list: { gap: t.spacing.lg, paddingHorizontal: t.spacing.xl, paddingTop: t.spacing.sm, paddingBottom: t.spacing.xxxl },
 }));

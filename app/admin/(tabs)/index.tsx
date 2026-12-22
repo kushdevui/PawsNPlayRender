@@ -89,6 +89,20 @@ export default function AdminDashboard() {
           <AppText variant="caption">{plural(data.availableNow, 'kennel')} free right now</AppText>
         </Card>
 
+        {/* What dog parents see: closed dates / special capacity, and the notice board */}
+        <View style={styles.stats}>
+          <Card style={styles.stat} onPress={() => router.push('/admin/calendar')} accessibilityLabel="Closed dates and capacity">
+            <Icon name="calendar-edit" color="textMuted" />
+            <AppText variant="bodyStrong">Closed dates & capacity</AppText>
+            <AppText variant="caption">What dog parents can book</AppText>
+          </Card>
+          <Card style={styles.stat} onPress={() => router.push('/admin/notices')} accessibilityLabel="Notice board">
+            <Icon name="bullhorn-outline" color="textMuted" />
+            <AppText variant="bodyStrong">Notice board</AppText>
+            <AppText variant="caption">Updates on parents&apos; Home</AppText>
+          </Card>
+        </View>
+
         {/* Today at a glance */}
         <View style={styles.stats}>
           <Card style={styles.stat}>

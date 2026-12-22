@@ -60,7 +60,6 @@ export default function LoginScreen() {
       <View style={styles.header}>
         <Logo size={132} />
         <AppText variant="heading" align="center">Welcome back</AppText>
-        <AppText variant="caption" align="center">Boarding admin - manage dogs, bookings and capacity.</AppText>
       </View>
 
       <View style={styles.form}>
@@ -109,7 +108,7 @@ export default function LoginScreen() {
       </View>
 
       <View style={styles.footer}>
-        <AppText variant="caption">New to Paws N' Play?</AppText>
+        <AppText variant="caption">New to Paws N&apos; Play?</AppText>
         <Button title="Create an account" variant="link" onPress={() => router.push('/register')} />
       </View>
 

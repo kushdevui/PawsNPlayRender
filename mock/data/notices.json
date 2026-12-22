@@ -1,0 +1,20 @@
+[
+  {
+    "id": "n_001",
+    "title": "Christmas & New Year",
+    "message": "We are open through the holidays. Please book early: spots for 24 Dec to 1 Jan fill up fast.",
+    "pinned": true,
+    "showUntil": null,
+    "createdAt": "2026-12-20T05:00:00.000Z",
+    "updatedAt": "2026-12-20T05:00:00.000Z"
+  },
+  {
+    "id": "n_002",
+    "title": "Bring vaccination records",
+    "message": "For every stay, please carry your dog's vaccination record or upload it under My dogs.",
+    "pinned": false,
+    "showUntil": null,
+    "createdAt": "2026-12-10T05:00:00.000Z",
+    "updatedAt": "2026-12-10T05:00:00.000Z"
+  }
+]

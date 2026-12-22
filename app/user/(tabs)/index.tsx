@@ -1,11 +1,15 @@
-// Dog parent's home: greeting, the next stay, requests waiting for the team, money due, quick actions.
+// Dog parent's home: greeting, notice board, quick actions, next stay, requests waiting for the team, money due,
+// and the availability calendar (tap a day to start a booking from it).
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSession } from '@/auth/session';
 import { AppText, Button, Card, InlineAlert, Screen, SectionHeader, StateView } from '@/components/common';
 import { BookingCard } from '@/features/bookings/BookingCard';
+import { AvailabilityCalendar } from '@/features/customer/AvailabilityCalendar';
 import { useMyBookings, useMyDogs } from '@/features/customer/hooks';
 import { greeting } from '@/features/customer/owner';
+import { NoticeBoard } from '@/features/notices/NoticeBoard';
+import { useNotices } from '@/features/notices/hooks';
 import { makeStyles } from '@/theme';
 import { formatPrice } from '@/utils/format';
 
@@ -13,6 +17,7 @@ export default function UserHome() {
   const styles = useStyles();
   const user = useSession((s) => s.user);
   const dogs = useMyDogs();
+  const notices = useNotices();
   const upcoming = useMyBookings('upcoming');
   const stays = upcoming.data?.data ?? [];
   const requests = stays.filter((b) => b.status === 'pending');
@@ -28,10 +33,11 @@ export default function UserHome() {
         contentContainerStyle={styles.content}
         refreshControl={
           <RefreshControl
-            refreshing={upcoming.isRefetching || dogs.isRefetching}
+            refreshing={upcoming.isRefetching || dogs.isRefetching || notices.isRefetching}
             onRefresh={() => {
               void upcoming.refetch();
               void dogs.refetch();
+              void notices.refetch();
             }}
           />
         }
@@ -44,6 +50,8 @@ export default function UserHome() {
         {!user?.phone && (
           <InlineAlert tone="warning" message="Add your phone number in Profile so we can reach you and find dogs you have already stayed with us." />
         )}
+
+        <NoticeBoard />
 
         <View style={styles.actions}>
           <Button title="Book a stay" icon="calendar-plus" onPress={() => router.push('/user/book')} style={styles.flex} fullWidth />
@@ -81,6 +89,15 @@ export default function UserHome() {
             )}
           </>
         )}
+
+        <SectionHeader title="Check dates" />
+        <AppText variant="caption">Tap a day to start booking from it.</AppText>
+        <AvailabilityCalendar
+          value={{ checkIn: null, checkOut: null }}
+          onChange={(r) => {
+            if (r.checkIn) router.push({ pathname: '/user/book', params: { checkIn: r.checkIn } });
+          }}
+        />
 
         {!dogs.isLoading && (dogs.data?.data.length ?? 0) === 0 && (
           <Card>

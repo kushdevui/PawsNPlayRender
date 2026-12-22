@@ -2,7 +2,7 @@
 // (docs/BACKEND_API_SPEC.md). Missing fields get safe defaults instead of crashing screens,
 // and in development we warn once per field so the backend can be aligned.
 import type {
-  Availability, AuthResponse, BillingSummary, Booking, Checklist, DayStatus, ChecklistLine, ChecklistListItem, ChecklistStatus, CurrentWaiver, DashboardStats, Dog, FacilitySettings, OccupancyCalendar, PaymentStatus,
+  Availability, AuthResponse, DateRule, Notice, BillingSummary, Booking, Checklist, DayStatus, ChecklistLine, ChecklistListItem, ChecklistStatus, CurrentWaiver, DashboardStats, Dog, FacilitySettings, OccupancyCalendar, PaymentStatus,
   Questionnaire, QuestionnaireAnswers, QuestionnaireListItem, QuestionnaireStatus, SignatureData, User, Waiver, WaiverBlock,
   WaiverContent, WaiverListItem, WaiverPart, WaiverReceipt,
 } from './types';
@@ -236,7 +236,7 @@ export function normalizeQuestionnaire(raw: any): Questionnaire {
 }
 
 // ---------- Dog parent ----------
-const DAY_STATUSES: DayStatus[] = ['available', 'few', 'full', 'past'];
+const DAY_STATUSES: DayStatus[] = ['available', 'few', 'full', 'closed', 'past'];
 
 export function normalizeAvailability(raw: any): Availability {
   warnMissing('Availability', raw, ['days', 'checkInTime', 'checkOutTime', 'pricePerNight']);
@@ -250,6 +250,35 @@ export function normalizeAvailability(raw: any): Availability {
     pricePerNight: num(raw?.pricePerNight),
     currency: str(raw?.currency, 'INR'),
     maxNights: num(raw?.maxNights, 60),
+  };
+}
+
+// ---------- Calendar rules and notices ----------
+export function normalizeDateRule(raw: any): DateRule {
+  warnMissing('DateRule', raw, ['id', 'from', 'to', 'kind']);
+  const kind = raw?.kind === 'capacity' ? 'capacity' : 'closed';
+  return {
+    id: idOf(raw),
+    from: str(raw?.from),
+    to: str(raw?.to),
+    kind,
+    capacity: kind === 'capacity' && raw?.capacity != null ? num(raw.capacity) : null,
+    note: str(raw?.note),
+    createdAt: str(raw?.createdAt),
+  };
+}
+
+export function normalizeNotice(raw: any): Notice {
+  warnMissing('Notice', raw, ['id', 'title', 'message']);
+  return {
+    id: idOf(raw),
+    title: str(raw?.title),
+    message: str(raw?.message),
+    pinned: raw?.pinned === true,
+    showUntil: raw?.showUntil ? str(raw.showUntil) : null,
+    active: raw?.active !== false,
+    createdAt: str(raw?.createdAt),
+    updatedAt: str(raw?.updatedAt),
   };
 }
 

@@ -17,10 +17,16 @@ const nightsIn = (from: string, to: string) =>
 export default function BookStay() {
   const styles = useStyles();
   const theme = useTheme();
-  const params = useLocalSearchParams<{ dogId?: string }>();
+  const params = useLocalSearchParams<{ dogId?: string; checkIn?: string }>();
   const dogs = useMyDogs();
   const [picked, setPicked] = useState<string | null>(null);
-  const [range, setRange] = useState<StayRange>({ checkIn: null, checkOut: null });
+  const [range, setRange] = useState<StayRange>({ checkIn: params.checkIn ?? null, checkOut: null });
+  // Opened again from a day on Home: start from that check-in day.
+  const [fromHome, setFromHome] = useState(params.checkIn);
+  if (params.checkIn !== fromHome) {
+    setFromHome(params.checkIn);
+    if (params.checkIn) setRange({ checkIn: params.checkIn, checkOut: null });
+  }
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<Booking | null>(null);

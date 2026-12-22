@@ -297,8 +297,8 @@ export interface BookingRequestInput {
 
 export type MyBookingScope = 'upcoming' | 'past' | 'all';
 
-/** available = space, few = spots running out, full = no space, past = before today. No numbers are shown. */
-export type DayStatus = 'available' | 'few' | 'full' | 'past';
+/** available = space, few = spots running out, full = no space, closed = closed date, past = before today. No numbers are shown. */
+export type DayStatus = 'available' | 'few' | 'full' | 'closed' | 'past';
 
 /** GET /availability */
 export interface Availability {
@@ -308,6 +308,45 @@ export interface Availability {
   pricePerNight: number;
   currency: string;
   maxNights: number;
+}
+
+// ---------- Calendar rules and notice board (BACKEND_API_SPEC §7.16) ----------
+/** Closed dates or a different capacity for a range of local dates (both ends included). */
+export interface DateRule {
+  id: string;
+  from: string; // 'YYYY-MM-DD'
+  to: string;
+  kind: 'closed' | 'capacity';
+  capacity: number | null;
+  note: string;
+  createdAt: string;
+}
+
+export interface DateRuleInput {
+  from: string;
+  to: string;
+  kind: 'closed' | 'capacity';
+  capacity?: number | null;
+  note: string;
+}
+
+/** A notice on the dog parents' notice board. `active` = still shown to them. */
+export interface Notice {
+  id: string;
+  title: string;
+  message: string;
+  pinned: boolean;
+  showUntil: string | null; // 'YYYY-MM-DD'
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NoticeInput {
+  title: string;
+  message: string;
+  pinned: boolean;
+  showUntil: string | null;
 }
 
 // ---------- Drop-off checklists (step 3, BACKEND_API_SPEC §7.14) ----------

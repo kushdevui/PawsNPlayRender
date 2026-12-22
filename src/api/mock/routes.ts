@@ -291,6 +291,35 @@ const atLocalTime = (key: string, hhmm: string) => {
   return new Date(y, m - 1, d, h, min).toISOString();
 };
 
+// Closed dates and special capacity (BACKEND_API_SPEC §7.16).
+const rulesOn = (key: string) => db.dateRules.filter((r) => r.from <= key && key <= r.to);
+const isClosed = (key: string) => rulesOn(key).some((r) => r.kind === 'closed');
+const capacityOn = (key: string) => {
+  const here = rulesOn(key);
+  if (here.some((r) => r.kind === 'closed')) return 0;
+  const special = here.filter((r) => r.kind === 'capacity').map((r) => r.capacity ?? db.settings.capacity);
+  return special.length ? Math.min(...special) : db.settings.capacity;
+};
+/** First night of [checkIn, checkOut) that is closed or at its capacity (same-day stays: their day). */
+const firstNightWithoutSpace = (checkIn: string, checkOut: string, ignoreId?: string) => {
+  const start = ms(checkIn);
+  const end = ms(checkOut);
+  const days: number[] = [];
+  for (let d = startOfLocalDay(new Date(start)).getTime(); d < startOfLocalDay(new Date(end)).getTime() && days.length < 400; d += DAY) days.push(d);
+  if (days.length === 0) days.push(startOfLocalDay(new Date(start)).getTime());
+  for (const d of days) {
+    const key = localDateKey(new Date(d));
+    const capacity = capacityOn(key);
+    if (capacity <= 0) return { date: key, reason: 'closed' as const, capacity };
+    const from = Math.max(d, start);
+    const to = Math.min(d + DAY, end);
+    if (to > from && peakOccupancy(from, to, ignoreId) >= capacity) return { date: key, reason: 'full' as const, capacity };
+  }
+  return null;
+};
+const todayKey = () => localDateKey(new Date());
+const withActive = (n: (typeof db.notices)[number]) => ({ ...n, active: !n.showUntil || n.showUntil >= todayKey() });
+
 const STAFF: Role[] = ['admin', 'staff'];
 
 const routes: Array<[string, string, Handler]> = [
@@ -383,9 +412,9 @@ const routes: Array<[string, string, Handler]> = [
     if (db.bookings.some((b) => b.dogId === dog.id && OPEN.includes(b.status) && overlaps(ms(checkIn), ms(checkOut), ms(b.checkIn), ms(b.checkOut)))) {
       fail(422, 'DOG_ALREADY_BOOKED', `${dog.name} already has a booking or request in these dates.`);
     }
-    if (peakOccupancy(ms(checkIn), ms(checkOut)) >= db.settings.capacity) {
-      fail(422, 'CAPACITY_FULL', 'Sorry, we are full for part of these dates. Please choose other dates.');
-    }
+    const problem = firstNightWithoutSpace(checkIn, checkOut);
+    if (problem?.reason === 'closed') fail(422, 'DATE_CLOSED', `Sorry, we are closed on ${problem.date}. Please choose other dates.`);
+    if (problem) fail(422, 'CAPACITY_FULL', 'Sorry, we are full for part of these dates. Please choose other dates.');
     const now = nowIso();
     const booking: StoredBooking = {
       id: newId('b'), dogId: dog.id, checkIn, checkOut, status: 'pending', kennel: null, nights,
@@ -409,22 +438,82 @@ const routes: Array<[string, string, Handler]> = [
     const to = parseDateKey(ctx.query.to);
     if (from === null || to === null || to <= from) fail(422, 'VALIDATION_ERROR', 'from and to must be YYYY-MM-DD with to after from.');
     const today = startOfLocalDay(new Date()).getTime();
-    const cap = db.settings.capacity;
-    const few = Math.max(1, Math.round(cap * 0.2));
     const days = [];
     for (let i = 0; i < 92; i++) {
       const start = new Date(new Date(from!).getFullYear(), new Date(from!).getMonth(), new Date(from!).getDate() + i).getTime();
       if (start >= to!) break;
-      const free = cap - peakOccupancy(start, start + DAY);
+      const date = localDateKey(new Date(start));
+      const capacity = capacityOn(date);
+      const free = capacity - peakOccupancy(start, start + DAY);
+      const fewLeft = Math.max(1, Math.round(capacity * 0.2));
       days.push({
-        date: localDateKey(new Date(start)),
-        status: start < today ? 'past' : free <= 0 ? 'full' : free <= few ? 'few' : 'available',
+        date,
+        status: start < today ? 'past' : isClosed(date) ? 'closed' : free <= 0 ? 'full' : free <= fewLeft ? 'few' : 'available',
       });
     }
     return ok({
       days, checkInTime: db.settings.defaultCheckInTime, checkOutTime: db.settings.defaultCheckOutTime,
       pricePerNight: db.settings.pricePerNight, currency: db.settings.currency, maxNights: 60,
     });
+  }],
+
+  // Closed dates and special capacity (admin changes, admin + staff read).
+  ['GET', '/calendar-rules', (ctx) => {
+    requireUser(ctx, STAFF);
+    const from = ctx.query.from ?? todayKey();
+    const items = db.dateRules.filter((r) => r.to >= from && (!ctx.query.to || r.from <= ctx.query.to)).sort((a, b) => a.from.localeCompare(b.from));
+    return ok(items);
+  }],
+  ['POST', '/calendar-rules', (ctx) => {
+    requireUser(ctx, ['admin']);
+    const { from, to, kind, capacity = null, note = '' } = ctx.body ?? {};
+    if (!parseDateKey(from)) fail(422, 'VALIDATION_ERROR', 'Choose a start date.');
+    if (!parseDateKey(to)) fail(422, 'VALIDATION_ERROR', 'Choose an end date.');
+    if (to < from) fail(422, 'VALIDATION_ERROR', 'End date must be on or after the start date.');
+    if (kind !== 'closed' && kind !== 'capacity') fail(422, 'VALIDATION_ERROR', 'Choose Closed or Special capacity.');
+    if (kind === 'capacity' && !(Number(capacity) >= 0)) fail(422, 'VALIDATION_ERROR', 'Enter how many dogs you can take on these dates.');
+    const rule = { id: newId('r'), from, to, kind, capacity: kind === 'capacity' ? Number(capacity) : null, note: String(note).trim(), createdAt: nowIso() };
+    db.dateRules.push(rule);
+    return ok(rule, 201);
+  }],
+  ['DELETE', '/calendar-rules/:id', (ctx) => {
+    requireUser(ctx, ['admin']);
+    const rule = findOr404(db.dateRules, ctx.params.id, 'Date rule');
+    db.dateRules = db.dateRules.filter((r) => r.id !== rule.id);
+    return ok({ id: rule.id });
+  }],
+  // Notice board (everyone signed in reads; dog parents get current notices; admin changes).
+  ['GET', '/notices', (ctx) => {
+    const user = requireUser(ctx);
+    const items = db.notices
+      .map(withActive)
+      .filter((n) => user.role !== 'user' || n.active)
+      .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt.localeCompare(a.createdAt));
+    return ok(items);
+  }],
+  ['POST', '/notices', (ctx) => {
+    requireUser(ctx, ['admin']);
+    const { title, message, pinned = false, showUntil = null } = ctx.body ?? {};
+    if (!String(title ?? '').trim()) fail(422, 'VALIDATION_ERROR', 'Enter a title.');
+    if (!String(message ?? '').trim()) fail(422, 'VALIDATION_ERROR', 'Enter the notice.');
+    const now = nowIso();
+    const notice = { id: newId('n'), title: String(title).trim(), message: String(message).trim(), pinned: !!pinned, showUntil: showUntil || null, createdAt: now, updatedAt: now };
+    db.notices.push(notice);
+    return ok(withActive(notice), 201);
+  }],
+  ['PATCH', '/notices/:id', (ctx) => {
+    requireUser(ctx, ['admin']);
+    const notice = findOr404(db.notices, ctx.params.id, 'Notice');
+    const { title, message, pinned, showUntil } = ctx.body ?? {};
+    Object.assign(notice, title !== undefined && { title }, message !== undefined && { message }, pinned !== undefined && { pinned: !!pinned },
+      showUntil !== undefined && { showUntil: showUntil || null }, { updatedAt: nowIso() });
+    return ok(withActive(notice));
+  }],
+  ['DELETE', '/notices/:id', (ctx) => {
+    requireUser(ctx, ['admin']);
+    const notice = findOr404(db.notices, ctx.params.id, 'Notice');
+    db.notices = db.notices.filter((n) => n.id !== notice.id);
+    return ok({ id: notice.id });
   }],
 
   // Users (admin)
@@ -554,8 +643,10 @@ const routes: Array<[string, string, Handler]> = [
       fail(422, 'CAPACITY_FULL', `Boarding is full (${db.settings.capacity} dogs checked in).`);
     }
     // Confirming a dog parent's request: it starts holding a spot, so every night must still have space.
-    if (next === 'confirmed' && peakOccupancy(ms(booking.checkIn), ms(booking.checkOut), booking.id) >= db.settings.capacity) {
-      fail(422, 'CAPACITY_FULL', `Boarding is full (${db.settings.capacity} dogs) for part of these dates.`);
+    if (next === 'confirmed') {
+      const problem = firstNightWithoutSpace(booking.checkIn, booking.checkOut, booking.id);
+      if (problem?.reason === 'closed') fail(422, 'DATE_CLOSED', `${problem.date} is marked closed. Remove the closed dates first to confirm.`);
+      if (problem) fail(422, 'CAPACITY_FULL', `Boarding is full (${problem.capacity} dogs) on ${problem.date}.`);
     }
     booking.status = next;
     booking.updatedAt = nowIso();
