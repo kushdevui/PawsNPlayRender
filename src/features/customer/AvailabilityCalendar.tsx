@@ -132,7 +132,7 @@ export function AvailabilityCalendar({ value, onChange, maxNights = 60 }: Props)
                       accessibilityLabel={`${day.date}: ${dayStatusLabel[day.status]}${day.date === value.checkIn ? ', check-in' : ''}${day.date === value.checkOut ? ', check-out' : ''}`}
                       style={({ pressed }) => [
                         styles.day,
-                        { backgroundColor: between ? theme.colors.primarySoft : c.bg },
+                        { backgroundColor: c.bg },
                         between && styles.between,
                         isEnd && styles.selected,
                         day.date === todayKey && !isEnd && styles.today,
@@ -143,7 +143,7 @@ export function AvailabilityCalendar({ value, onChange, maxNights = 60 }: Props)
                         variant="caption"
                         style={[
                           styles.dayNum,
-                          { color: isEnd ? theme.colors.onSecondary : between ? theme.colors.text : c.fg },
+                          { color: isEnd || between ? theme.colors.onSecondary : c.fg },
                           (day.status === 'full' || day.status === 'closed') && !isEnd && !between && styles.struck,
                         ]}
                       >
@@ -199,8 +199,8 @@ const useStyles = makeStyles((t) => ({
     borderWidth: t.sizes.borderWidth,
     borderColor: t.colors.border,
   },
-  // Every day of the stay is filled, so the whole range reads at a glance.
-  between: { borderColor: t.colors.primary, borderWidth: 1.5 },
+  // Every day of the stay is black like check-in and check-out, so the whole range reads as one selection.
+  between: { backgroundColor: t.colors.secondary, borderColor: t.colors.secondary },
   selected: { backgroundColor: t.colors.secondary, borderColor: t.colors.secondary },
   today: { borderColor: t.colors.primary, borderWidth: 2 },
   pressed: { opacity: 0.7 },
