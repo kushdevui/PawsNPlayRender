@@ -5,13 +5,13 @@
 import { appendFile, multipartConfig, type LocalFile } from '@/lib/attachments';
 import { API_URL, USE_MOCKS, api, getAccessToken } from '../client';
 import {
-  normalizeAuth, normalizeAvailability, normalizeDateRule, normalizeNotice, normalizeBilling, normalizeBooking, normalizeChecklist, normalizeChecklistListItem, normalizeCurrentWaiver, normalizeDashboard, normalizeDog, normalizeOccupancy,
+  normalizeAuth, normalizeAvailability, normalizeOtpVerify, normalizeDateRule, normalizeNotice, normalizeBilling, normalizeBooking, normalizeChecklist, normalizeChecklistListItem, normalizeCurrentWaiver, normalizeDashboard, normalizeDog, normalizeOccupancy,
   normalizeQuestionnaire, normalizeQuestionnaireListItem, normalizeSettings, normalizeUser, normalizeWaiver, normalizeWaiverListItem,
   normalizeWaiverReceipt,
 } from '../normalize';
 import type {
   ApiList, AuthResponse, BillingSummary, Booking, BookingFilters, BookingInput, BookingStatus, PaymentInput,
-  Availability, BookingRequestInput, DateRule, DateRuleInput, Notice, NoticeInput, MyBookingScope, OwnerDogInput,
+  Availability, BookingRequestInput, OtpProvider, OtpVerifyResult, DateRule, DateRuleInput, Notice, NoticeInput, MyBookingScope, OwnerDogInput,
   Checklist, ChecklistFilters, ChecklistListItem, ChecklistReceipt, ChecklistStatus, ChecklistSubmission,
   DashboardStats, Dog, DogInput, DogStatus, FacilitySettings, ListParams, OccupancyCalendar, Questionnaire, QuestionnaireAnswers,
   QuestionnaireFilters, QuestionnaireListItem, QuestionnaireReceipt, QuestionnaireUpdate, Role, User, UserStatus, CurrentWaiver,
@@ -39,6 +39,14 @@ export const authApi = {
   logout: () => item<{ success: boolean }>(api.post('/auth/logout')),
   me: () => item<User>(api.get('/me'), normalizeUser),
   updateMe: (body: Partial<Pick<User, 'name' | 'phone' | 'avatarUrl'>>) => item<User>(api.patch('/me', body), normalizeUser),
+  // Phone + OTP login (spec §7.17). Email + password login above keeps working.
+  otpConfig: () => item<{ provider: OtpProvider }>(api.get('/auth/otp/config')),
+  /** dev provider only (Firebase sends its own code). */
+  otpRequest: (phone: string) => item<{ sent: boolean; resendAfterSeconds: number }>(api.post('/auth/otp/request', { phone })),
+  otpVerify: (body: { firebaseIdToken: string } | { phone: string; code: string }) =>
+    item<OtpVerifyResult>(api.post('/auth/otp/verify', body), normalizeOtpVerify),
+  otpSignup: (body: { signupToken: string; name: string; email: string }) =>
+    item<AuthResponse>(api.post('/auth/otp/signup', body), normalizeAuth),
 };
 
 export const usersApi = {

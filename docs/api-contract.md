@@ -82,6 +82,10 @@ Dates: ISO-8601 UTC strings. The app sends/receives UTC and shows local time.
 | POST | /notices | admin | `{title, message, pinned?, showUntil?}` -> `201 Notice` |
 | PATCH | /notices/:id | admin | edit / pin |
 | DELETE | /notices/:id | admin | delete |
+| GET | /auth/otp/config | public | phone login provider: `{provider: firebase\|dev\|off}` |
+| POST | /auth/otp/request | public | dev provider only: `{phone}` -> code written to the API log |
+| POST | /auth/otp/verify | public | `{firebaseIdToken}` or `{phone, code}` -> `{status: signed_in, accessToken, refreshToken, user}` or `{status: needs_signup, signupToken, phone}` |
+| POST | /auth/otp/signup | public | `{signupToken, name, email}` -> `201 AuthResponse` (new dog parent, no password). Email + password login keeps working |
 
 ## File uploads (Phase 2)
 `POST /uploads` multipart `file` (image/* or application/pdf, ≤ 10 MB) -> `{ data: { url, mimeType, size, name } }`.

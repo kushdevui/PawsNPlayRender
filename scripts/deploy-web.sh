@@ -20,6 +20,9 @@
 #   SITE_URL=...    public origin, e.g. https://pawsnplaywithme.com (default: SITE_URL in ~/.pawsnplay-deploy)
 #   FORCE=1         deploy even with uncommitted local changes (they are built in, never discarded)
 #   INSTALL=1       reinstall packages even if package.json has not changed
+#
+# Phone + OTP login (Firebase): put the four public EXPO_PUBLIC_FIREBASE_* values in ~/PawsNPlayRender/.env on
+# this instance (see .env.example); `expo export` reads that file. Without them the site shows email + password.
 set -euo pipefail
 
 DEFAULT_BRANCH="feat/admin-boarding"

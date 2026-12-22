@@ -2,7 +2,7 @@
 // (docs/BACKEND_API_SPEC.md). Missing fields get safe defaults instead of crashing screens,
 // and in development we warn once per field so the backend can be aligned.
 import type {
-  Availability, AuthResponse, DateRule, Notice, BillingSummary, Booking, Checklist, DayStatus, ChecklistLine, ChecklistListItem, ChecklistStatus, CurrentWaiver, DashboardStats, Dog, FacilitySettings, OccupancyCalendar, PaymentStatus,
+  Availability, AuthResponse, OtpVerifyResult, DateRule, Notice, BillingSummary, Booking, Checklist, DayStatus, ChecklistLine, ChecklistListItem, ChecklistStatus, CurrentWaiver, DashboardStats, Dog, FacilitySettings, OccupancyCalendar, PaymentStatus,
   Questionnaire, QuestionnaireAnswers, QuestionnaireListItem, QuestionnaireStatus, SignatureData, User, Waiver, WaiverBlock,
   WaiverContent, WaiverListItem, WaiverPart, WaiverReceipt,
 } from './types';
@@ -439,6 +439,13 @@ export function normalizeWaiver(raw: any): Waiver {
 }
 
 /** Accepts accessToken/token and refreshToken naming variants. */
+export function normalizeOtpVerify(raw: any): OtpVerifyResult {
+  if (raw?.status === 'needs_signup') {
+    return { status: 'needs_signup', signupToken: str(raw?.signupToken), phone: str(raw?.phone) };
+  }
+  return { status: 'signed_in', ...normalizeAuth(raw) };
+}
+
 export function normalizeAuth(raw: any): AuthResponse {
   warnMissing('AuthResponse', raw, ['accessToken', 'refreshToken', 'user']);
   return {

@@ -341,6 +341,41 @@ const routes: Array<[string, string, Handler]> = [
     linkDogsByPhone(user);
     return ok(tokens(user), 201);
   }],
+  // Phone + OTP login (spec §7.17). Mock = dev provider; the code is always 123456.
+  ['GET', '/auth/otp/config', () => ok({ provider: 'dev' })],
+  ['POST', '/auth/otp/request', ({ body }) => {
+    if (phoneKey(body?.phone).length < 10) fail(422, 'VALIDATION_ERROR', 'Enter a valid 10-digit mobile number.');
+    return ok({ sent: true, resendAfterSeconds: 30 });
+  }],
+  ['POST', '/auth/otp/verify', ({ body }) => {
+    const key = phoneKey(body?.phone);
+    if (key.length < 10) fail(422, 'VALIDATION_ERROR', 'Enter a valid 10-digit mobile number.');
+    if (body?.code !== '123456') fail(401, 'OTP_INVALID', 'That code is not right. Please check and try again.');
+    const matches = db.users.filter((u) => phoneKey(u.phone) === key);
+    if (matches.length > 1) fail(409, 'PHONE_AMBIGUOUS', 'This number is on more than one account. Please log in with email and password, or contact us.');
+    const user = matches[0];
+    if (!user) return ok({ status: 'needs_signup', signupToken: `mock-signup-+91${key}`, phone: `+91${key}` });
+    if (user.status !== 'active') fail(403, 'ACCOUNT_INACTIVE', 'This account is inactive. Contact support.');
+    if (user.role === 'user') linkDogsByPhone(user);
+    return ok({ status: 'signed_in', ...tokens(user) });
+  }],
+  ['POST', '/auth/otp/signup', ({ body }) => {
+    const phone = String(body?.signupToken ?? '').replace('mock-signup-', '');
+    if (!phone.startsWith('+91')) fail(401, 'OTP_EXPIRED', 'Please verify your number again.');
+    if (!String(body?.name ?? '').trim()) fail(422, 'VALIDATION_ERROR', 'Enter your name.');
+    const email = String(body?.email ?? '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(422, 'VALIDATION_ERROR', 'Enter a valid email address.');
+    if (db.users.some((u) => u.email.toLowerCase() === email)) {
+      fail(422, 'EMAIL_TAKEN', 'This email already has an account. Log in with email and password, then add this number in your profile.');
+    }
+    const user: MockUser = {
+      id: newId('u'), name: String(body.name).trim(), email, password: '', role: 'user', phone,
+      avatarUrl: null, status: 'active', createdAt: nowIso(),
+    };
+    db.users.push(user);
+    linkDogsByPhone(user);
+    return ok(tokens(user), 201);
+  }],
   ['POST', '/auth/refresh', ({ body }) => {
     const user = userFromToken(body?.refreshToken ?? null, 'refresh') ?? fail(401, 'INVALID_TOKEN', 'Session expired.');
     return ok({ accessToken: `mock-access-${user.id}` });

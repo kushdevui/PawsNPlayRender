@@ -221,6 +221,14 @@ export interface AuthResponse {
   user: User;
 }
 
+/** Phone + OTP login (BACKEND_API_SPEC §7.17). firebase: code sent by Firebase; dev: code in the server log; off: email + password only. */
+export type OtpProvider = 'firebase' | 'dev' | 'off';
+
+/** POST /auth/otp/verify: signed in, or a new number that still needs a name + email. */
+export type OtpVerifyResult =
+  | ({ status: 'signed_in' } & AuthResponse)
+  | { status: 'needs_signup'; signupToken: string; phone: string };
+
 // ---------- Questionnaires ("Know Your Dog", BACKEND_API_SPEC §7.12) ----------
 /** Flat answers object: text / yes-no / 'YYYY-MM-DD' strings, plus `confirmTrue: true`. Empty answers are omitted. */
 export type QuestionnaireAnswers = Record<string, string | boolean>;
