@@ -1,13 +1,14 @@
 // Phone + OTP login for every role (spec §7.17): mobile number -> 6-digit code -> signed in. A number with no
-// account goes on to name + email (a new dog parent account). The code comes from Firebase (website) or, in
-// local testing, from the server log (dev provider). The session starts with the same tokens as password login.
+// account goes on to name + email (a new dog parent account). The code comes from Firebase (website and the
+// iOS / Android app) or, in local testing, from the server log (dev provider). The session starts with the same
+// tokens as password login.
 import { useEffect, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { authApi } from '@/api/endpoints';
 import type { OtpProvider, OtpVerifyResult } from '@/api/types';
 import { useSession } from '@/auth/session';
 import { AppText, Button, InlineAlert, TextInput } from '@/components/common';
-import { RECAPTCHA_CONTAINER_ID, resetFirebaseCode, sendFirebaseCode, type PhoneCodeSession } from '@/lib/otp/firebasePhone';
+import { PhoneAuthBridge, resetFirebaseCode, sendFirebaseCode, type PhoneCodeSession } from '@/lib/otp/firebasePhone';
 import { makeStyles } from '@/theme';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -182,8 +183,8 @@ export function OtpLogin({ provider, demoCode }: { provider: Exclude<OtpProvider
         </>
       )}
 
-      {/* Firebase's invisible robot check renders here (website only). */}
-      {Platform.OS === 'web' && <View nativeID={RECAPTCHA_CONTAINER_ID} />}
+      {/* Firebase's robot check: an invisible box on the website, a hidden WebView in the app. */}
+      {provider === 'firebase' && <PhoneAuthBridge />}
     </View>
   );
 }

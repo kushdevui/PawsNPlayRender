@@ -1,7 +1,10 @@
 // Firebase phone sign-in on the website: Firebase shows an invisible robot check, sends the SMS, checks the code
 // and gives us an ID token; our API checks that token and signs the user in with our own tokens. We don't keep a
 // Firebase session (signed out right after). Config comes from EXPO_PUBLIC_FIREBASE_* (public values, not secrets).
+// The native app (iOS / Android) uses firebasePhone.tsx, which runs this same flow inside a hidden WebView.
 import type { ConfirmationResult, RecaptchaVerifier } from 'firebase/auth';
+import { View } from 'react-native';
+import { firebaseErrorMessage as message } from './firebaseErrors';
 
 // Phone login on the website needs the Firebase web config at build time.
 export const firebasePhoneSupported = !!(process.env.EXPO_PUBLIC_FIREBASE_API_KEY && process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID);
@@ -21,17 +24,10 @@ const config = {
 
 let verifier: RecaptchaVerifier | null = null;
 
-/** Friendly text for Firebase's error codes. */
-const message = (e: unknown): string => {
-  const code = (e as { code?: string })?.code ?? '';
-  if (code.includes('invalid-phone-number')) return 'Enter a valid 10-digit mobile number.';
-  if (code.includes('too-many-requests') || code.includes('quota-exceeded')) return 'Too many attempts. Please try again in a little while.';
-  if (code.includes('invalid-verification-code')) return 'That code is not right. Please check and try again.';
-  if (code.includes('code-expired')) return 'That code has expired. Please request a new one.';
-  if (code.includes('captcha')) return 'The robot check failed. Please try again.';
-  if (code.includes('network')) return 'No internet connection. Please try again.';
-  return 'Could not send the code. Please try again.';
-};
+/** Where Firebase's invisible robot check renders. Mount it once, next to the phone form. */
+export function PhoneAuthBridge() {
+  return <View nativeID={RECAPTCHA_CONTAINER_ID} />;
+}
 
 async function firebaseAuth() {
   if (!config.apiKey || !config.projectId) throw new Error('Phone login is not set up yet. Please use email and password.');

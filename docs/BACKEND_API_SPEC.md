@@ -782,7 +782,7 @@ Everyone (admin, staff, dog parents) can log in with their mobile number and a 6
 login (`POST /auth/login`) keeps working** and nothing is removed: existing users, dogs, bookings and payments are
 unchanged.
 
-**Providers** (`OTP_PROVIDER`, API env): `firebase` - the app does Firebase phone sign-in (Firebase sends the SMS)
+**Providers** (`OTP_PROVIDER`, API env): `firebase` - the app (website, and iOS / Android through a hidden WebView) does Firebase phone sign-in (Firebase sends the SMS)
 and sends the Firebase **ID token**; the API checks it against Google's public keys (RS256, `aud` = project id,
 `iss` = `https://securetoken.google.com/<project id>`, `sign_in_provider` = `phone`, signed in within 10 minutes).
 Needs only `FIREBASE_PROJECT_ID` (not a secret). `dev` - the API makes the code and writes it to its log (local
