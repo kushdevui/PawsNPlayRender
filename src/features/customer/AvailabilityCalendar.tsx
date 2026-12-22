@@ -5,7 +5,8 @@ import { Pressable, View } from 'react-native';
 import type { DayStatus } from '@/api/types';
 import { AppText, Card, InlineAlert, MonthSwitcher, StateView } from '@/components/common';
 import { makeStyles, useTheme, type AppTheme } from '@/theme';
-import { WEEKDAY_SHORT, addMonths, startOfMonth, toDateKey, toWeeks } from '@/utils/date';
+import { WEEKDAY_SHORT, addMonths, formatDate, fromDateKey, startOfMonth, toDateKey, toWeeks } from '@/utils/date';
+import { plural } from '@/utils/format';
 import { useAvailability } from './hooks';
 
 export interface StayRange {
@@ -131,7 +132,7 @@ export function AvailabilityCalendar({ value, onChange, maxNights = 60 }: Props)
                       accessibilityLabel={`${day.date}: ${dayStatusLabel[day.status]}${day.date === value.checkIn ? ', check-in' : ''}${day.date === value.checkOut ? ', check-out' : ''}`}
                       style={({ pressed }) => [
                         styles.day,
-                        { backgroundColor: c.bg },
+                        { backgroundColor: between ? theme.colors.primarySoft : c.bg },
                         between && styles.between,
                         isEnd && styles.selected,
                         day.date === todayKey && !isEnd && styles.today,
@@ -140,7 +141,11 @@ export function AvailabilityCalendar({ value, onChange, maxNights = 60 }: Props)
                     >
                       <AppText
                         variant="caption"
-                        style={[styles.dayNum, { color: isEnd ? theme.colors.onSecondary : c.fg }, (day.status === 'full' || day.status === 'closed') && !isEnd && styles.struck]}
+                        style={[
+                          styles.dayNum,
+                          { color: isEnd ? theme.colors.onSecondary : between ? theme.colors.text : c.fg },
+                          (day.status === 'full' || day.status === 'closed') && !isEnd && !between && styles.struck,
+                        ]}
                       >
                         {Number(day.date.slice(8))}
                       </AppText>
@@ -158,7 +163,11 @@ export function AvailabilityCalendar({ value, onChange, maxNights = 60 }: Props)
             <Legend color={theme.colors.surfaceMuted} label="Closed" />
           </View>
           <AppText variant="caption" align="center">
-            {!value.checkIn ? 'Tap your check-in day' : !value.checkOut ? 'Now tap your check-out day' : 'Tap a day to change your dates'}
+            {!value.checkIn
+              ? 'Tap your check-in day'
+              : !value.checkOut
+                ? `Check-in ${formatDate(fromDateKey(value.checkIn))} · now tap your check-out day`
+                : `${formatDate(fromDateKey(value.checkIn))} → ${formatDate(fromDateKey(value.checkOut))} · ${plural(nightsIn(value.checkIn, value.checkOut), 'night')} · tap a day to change`}
           </AppText>
           {!!hint && <InlineAlert tone="warning" message={hint} />}
         </>
@@ -190,7 +199,8 @@ const useStyles = makeStyles((t) => ({
     borderWidth: t.sizes.borderWidth,
     borderColor: t.colors.border,
   },
-  between: { borderColor: t.colors.secondary, borderWidth: 2 },
+  // Every day of the stay is filled, so the whole range reads at a glance.
+  between: { borderColor: t.colors.primary, borderWidth: 1.5 },
   selected: { backgroundColor: t.colors.secondary, borderColor: t.colors.secondary },
   today: { borderColor: t.colors.primary, borderWidth: 2 },
   pressed: { opacity: 0.7 },

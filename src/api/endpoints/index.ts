@@ -79,7 +79,8 @@ export const customerApi = {
   bookings: (scope: MyBookingScope = 'all') => list<Booking>(api.get('/me/bookings', { params: { scope } }), normalizeBooking),
   booking: (id: string) => item<Booking>(api.get(`/me/bookings/${id}`), normalizeBooking),
   requestBooking: (body: BookingRequestInput) => item<Booking>(api.post('/me/bookings', body), normalizeBooking),
-  cancelRequest: (id: string) => item<Booking>(api.post(`/me/bookings/${id}/cancel`), normalizeBooking),
+  /** Withdraw a request, or cancel a confirmed stay at least 24 hours before check-in. */
+  cancelBooking: (id: string) => item<Booking>(api.post(`/me/bookings/${id}/cancel`), normalizeBooking),
   /** Local dates [from, to), 'YYYY-MM-DD'. */
   availability: (from: string, to: string) =>
     item<Availability>(api.get('/availability', { params: { from, to } }), normalizeAvailability),

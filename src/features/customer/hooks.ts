@@ -43,13 +43,18 @@ export const useRequestBooking = () => {
   });
 };
 
-export const useCancelRequest = (id: string) => {
+/** A confirmed stay can be cancelled by the dog parent until this many hours before check-in (server enforces it). */
+export const CANCEL_NOTICE_HOURS = 24;
+
+/** Withdraw a request, or cancel a confirmed stay at least 24 hours before check-in. */
+export const useCancelMyBooking = (id: string) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => customerApi.cancelRequest(id),
+    mutationFn: () => customerApi.cancelBooking(id),
     onSuccess: (data) => {
       qc.setQueryData(queryKeys.myBooking(id), data);
       qc.invalidateQueries({ queryKey: ['me', 'bookings', 'list'] });
+      qc.invalidateQueries({ queryKey: ['availability'] }); // a cancelled confirmed stay frees its nights
     },
   });
 };

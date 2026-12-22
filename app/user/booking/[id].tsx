@@ -1,10 +1,11 @@
-// One stay for the dog parent: dates, status, price, payments (view only). A request can be cancelled while
-// it is still waiting for the team; anything else is changed by contacting the team.
+// One stay for the dog parent: dates, status, price, payments (view only). A waiting request can be withdrawn any
+// time; a confirmed stay can be cancelled until 24 hours before check-in (then the button is disabled and says why).
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { AppText, Badge, Button, Card, InfoRow, InlineAlert, Screen, StateView } from '@/components/common';
 import { bookingStatusLabel, bookingStatusTone } from '@/features/bookings/status';
-import { useCancelRequest, useMyBooking } from '@/features/customer/hooks';
+import { CANCEL_NOTICE_HOURS, useCancelMyBooking, useMyBooking } from '@/features/customer/hooks';
 import { PaymentCard } from '@/features/payments/PaymentCard';
 import { showAlert } from '@/lib/dialog';
 import { makeStyles } from '@/theme';
@@ -22,7 +23,8 @@ export default function MyStay() {
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: b, isLoading, error, refetch } = useMyBooking(id);
-  const cancel = useCancelRequest(id);
+  const cancel = useCancelMyBooking(id);
+  const [openedAt] = useState(() => Date.now()); // read once, so drawing the screen doesn't read the clock
 
   if (isLoading || error || !b) {
     return (
@@ -32,11 +34,22 @@ export default function MyStay() {
     );
   }
 
+  const isRequest = b.status === 'pending';
+  const cancellable = isRequest || b.status === 'confirmed';
+  const insideNotice = b.status === 'confirmed' && new Date(b.checkIn).getTime() - openedAt < CANCEL_NOTICE_HOURS * 3_600_000;
+  const paid = b.amountPaid > 0;
+
   const confirmCancel = () =>
-    showAlert('Cancel this request?', `Your request for ${b.dog?.name ?? 'your dog'} will be cancelled.`, [
-      { text: 'Keep request', style: 'cancel' },
-      { text: 'Cancel request', style: 'destructive', onPress: () => cancel.mutate() },
-    ]);
+    showAlert(
+      isRequest ? 'Cancel this request?' : 'Cancel this stay?',
+      isRequest
+        ? `Your request for ${b.dog?.name ?? 'your dog'} will be withdrawn.`
+        : `${b.dog?.name ?? 'Your dog'}'s stay on ${formatDateTime(b.checkIn)} will be cancelled.${paid ? ' The team will contact you about the amount already paid.' : ''}`,
+      [
+        { text: isRequest ? 'Keep request' : 'Keep stay', style: 'cancel' },
+        { text: isRequest ? 'Cancel request' : 'Cancel stay', style: 'destructive', onPress: () => cancel.mutate() },
+      ],
+    );
 
   const note = STATUS_NOTE[b.status];
 
@@ -62,8 +75,24 @@ export default function MyStay() {
       <PaymentCard booking={b} readOnly />
 
       {!!cancel.error && <InlineAlert message={cancel.error.message} />}
-      {b.status === 'pending' && (
-        <Button title="Cancel request" variant="danger" fullWidth onPress={confirmCancel} loading={cancel.isPending} />
+      {cancellable && (
+        <View style={styles.cancel}>
+          <Button
+            title={isRequest ? 'Cancel request' : 'Cancel stay'}
+            variant="danger"
+            fullWidth
+            onPress={confirmCancel}
+            loading={cancel.isPending}
+            disabled={insideNotice || cancel.isPending}
+          />
+          <AppText variant="caption" align="center">
+            {insideNotice
+              ? `You can't cancel within ${CANCEL_NOTICE_HOURS} hours of check-in. Please call us if your plans have changed.`
+              : isRequest
+                ? 'You can withdraw a request at any time.'
+                : `You can cancel until ${CANCEL_NOTICE_HOURS} hours before check-in.`}
+          </AppText>
+        </View>
       )}
       {b.dog && (
         <Button title={`About ${b.dog.name}`} icon="paw" variant="outline" fullWidth onPress={() => router.push({ pathname: '/user/dog/[id]', params: { id: b.dogId } })} />
@@ -76,4 +105,5 @@ const useStyles = makeStyles((t) => ({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: t.spacing.sm },
   flex: { flex: 1 },
   note: { marginTop: t.spacing.xs, marginBottom: t.spacing.sm },
+  cancel: { gap: t.spacing.xs },
 }));

@@ -427,7 +427,10 @@ const routes: Array<[string, string, Handler]> = [
   ['GET', '/me/bookings/:id', (ctx) => ok(withDog(myBooking(requireUser(ctx, ['user']), ctx.params.id)))],
   ['POST', '/me/bookings/:id/cancel', (ctx) => {
     const b = myBooking(requireUser(ctx, ['user']), ctx.params.id);
-    if (b.status !== 'pending') fail(422, 'INVALID_STATE', 'Only a pending request can be cancelled here. Please contact us to change this stay.');
+    if (b.status !== 'pending' && b.status !== 'confirmed') fail(422, 'INVALID_STATE', 'This stay can no longer be cancelled here. Please contact us.');
+    if (b.status === 'confirmed' && ms(b.checkIn) - Date.now() < 24 * 3_600_000) {
+      fail(422, 'CANCEL_WINDOW_PASSED', "Stays can't be cancelled within 24 hours of check-in. Please call us if your plans have changed.");
+    }
     b.status = 'cancelled';
     b.updatedAt = nowIso();
     return ok(withDog(b));
