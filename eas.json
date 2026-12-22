@@ -21,6 +21,16 @@
         "EXPO_PUBLIC_USE_MOCKS": "true"
       }
     },
+    "apk": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_USE_MOCKS": "false",
+        "EXPO_PUBLIC_API_URL": "https://pawsnplaywithme.com/api/v1"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "env": {
