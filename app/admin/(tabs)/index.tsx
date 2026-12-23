@@ -195,8 +195,8 @@ export default function AdminDashboard() {
         </Card>
 
         <View style={styles.actions}>
-          <Button title="New booking" icon="calendar-plus" onPress={() => router.push('/admin/booking/new')} style={styles.flex} fullWidth />
-          <Button title="Add dog" icon="paw" variant="outline" onPress={() => router.push('/admin/dog/new')} style={styles.flex} fullWidth />
+          <Button title="New booking" icon="calendar-plus" onPress={() => router.push('/admin/booking/new')} size="sm" style={styles.flex} fullWidth />
+          <Button title="Add dog" icon="paw" variant="outline" onPress={() => router.push('/admin/dog/new')} size="sm" style={styles.flex} fullWidth />
         </View>
 
         {/* Dog lookup - opens the dog's profile with full stay history */}

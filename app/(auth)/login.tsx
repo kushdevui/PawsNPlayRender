@@ -1,5 +1,5 @@
-// Login: mobile number + OTP for every role (default), with email + password still available ("Log in with email
-// instead"). If phone login isn't set up on the server (provider off) or can't run here, only email + password shows.
+// Login: mobile number + OTP for every role. If phone login isn't set up on the server (provider off) or the
+// Firebase config is missing from this build, the email + password form shows instead (fallback only).
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
@@ -40,11 +40,12 @@ export default function LoginScreen() {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [usePassword, setUsePassword] = useState(false);
   const otpConfig = useQuery({ queryKey: ['auth', 'otp-config'], queryFn: () => authApi.otpConfig(), staleTime: 5 * 60_000, retry: 1 });
   const provider = otpConfig.data?.provider ?? 'off';
   const otpAvailable = provider === 'dev' || (provider === 'firebase' && firebasePhoneSupported);
-  const showOtp = otpAvailable && !usePassword;
+  // Phone + OTP is the only login when the server offers it. The email + password form shows only as a fallback
+  // when phone login is off on the server (OTP_PROVIDER=off) or the Firebase config is missing from this build.
+  const showOtp = otpAvailable;
 
   const submit = async () => {
     const next = validate(email, password);
@@ -79,10 +80,7 @@ export default function LoginScreen() {
       {otpConfig.isLoading ? (
         <StateView loading />
       ) : showOtp ? (
-        <>
-          <OtpLogin provider={provider === 'firebase' ? 'firebase' : 'dev'} demoCode={USE_MOCKS ? '123456' : undefined} />
-          <Button title="Log in with email and password instead" variant="link" onPress={() => setUsePassword(true)} style={styles.switch} />
-        </>
+        <OtpLogin provider={provider === 'firebase' ? 'firebase' : 'dev'} demoCode={USE_MOCKS ? '123456' : undefined} />
       ) : (
         <>
           <View style={styles.form}>
@@ -129,9 +127,6 @@ export default function LoginScreen() {
 
             <Button title="Log in" onPress={submit} loading={loading} fullWidth size="lg" />
           </View>
-          {otpAvailable && (
-            <Button title="Log in with mobile number instead" variant="link" onPress={() => setUsePassword(false)} style={styles.switch} />
-          )}
         </>
       )}
 
@@ -170,7 +165,6 @@ const useStyles = makeStyles((t) => ({
   header: { alignItems: 'center', gap: t.spacing.sm, marginBottom: t.spacing.xl },
   form: { gap: t.spacing.md },
   forgot: { alignSelf: 'flex-end', marginTop: -t.spacing.xs },
-  switch: { alignSelf: 'center' },
   footerText: { marginTop: t.spacing.lg },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: t.spacing.xs, marginTop: t.spacing.lg },
   demo: { gap: t.spacing.md, marginTop: t.spacing.xl },

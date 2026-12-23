@@ -54,8 +54,8 @@ export default function UserHome() {
         <NoticeBoard />
 
         <View style={styles.actions}>
-          <Button title="Book a stay" icon="calendar-plus" onPress={() => router.push('/user/book')} style={styles.flex} fullWidth />
-          <Button title="Add dog" icon="paw" variant="outline" onPress={() => router.push('/user/dog/new')} style={styles.flex} fullWidth />
+          <Button title="Book a stay" icon="calendar-plus" onPress={() => router.push('/user/book')} size="sm" style={styles.flex} fullWidth />
+          <Button title="Add dog" icon="paw" variant="outline" onPress={() => router.push('/user/dog/new')} size="sm" style={styles.flex} fullWidth />
         </View>
 
         {upcoming.isLoading ? (
@@ -103,7 +103,7 @@ export default function UserHome() {
           <Card>
             <AppText variant="subheading">Add your dog</AppText>
             <AppText variant="caption">Tell us about your dog once and use it for every stay.</AppText>
-            <Button title="Add your dog" icon="paw" onPress={() => router.push('/user/dog/new')} style={styles.gapTop} />
+            <Button title="Add your dog" icon="paw" size="sm" onPress={() => router.push('/user/dog/new')} style={styles.gapTop} />
           </Card>
         )}
       </ScrollView>
@@ -114,7 +114,7 @@ export default function UserHome() {
 const useStyles = makeStyles((t) => ({
   screen: { paddingHorizontal: 0, paddingBottom: 0 },
   content: { paddingHorizontal: t.spacing.xl, gap: t.spacing.md, paddingBottom: t.spacing.xxxl },
-  actions: { flexDirection: 'row', gap: t.spacing.md },
+  actions: { flexDirection: 'row', gap: t.spacing.sm },
   flex: { flex: 1 },
   gapTop: { marginTop: t.spacing.sm },
 }));

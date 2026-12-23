@@ -86,6 +86,9 @@ export function Button({
       contentStyle={isLink ? styles.linkContent : styles[size]}
       labelStyle={[
         theme.typography.button,
+        // Tighter side margins than Paper's default (24) so labels fit in half-width buttons instead of "Book a s...".
+        // With an icon, Paper already spaces the icon and label, so only the right side changes.
+        !isLink && (icon ? styles.labelEnd : styles.labelSides),
         size === 'sm' && styles.labelSm,
         isLink && [theme.typography.link, styles.linkLabel],
       ]}
@@ -102,6 +105,8 @@ const useStyles = makeStyles((t) => ({
   sm: { minHeight: t.sizes.controlSm, paddingHorizontal: t.spacing.xs },
   md: { minHeight: t.sizes.controlMd, paddingHorizontal: t.spacing.sm },
   lg: { minHeight: t.sizes.controlLg, paddingHorizontal: t.spacing.md },
+  labelSides: { marginHorizontal: t.spacing.md },
+  labelEnd: { marginRight: t.spacing.md },
   labelSm: { fontSize: t.fontSize.sm, marginVertical: t.spacing.xs },
   linkContent: { minHeight: 0, paddingHorizontal: 0 },
   linkLabel: { marginHorizontal: 0, marginVertical: t.spacing.xxs, textDecorationLine: 'underline' },
