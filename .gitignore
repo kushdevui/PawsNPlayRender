@@ -25,3 +25,6 @@ coverage/
 
 # web build output (scripts/deploy-web.sh)
 dist-web/
+
+# Google Play upload key (secret) - never commit
+google-play-service-account*.json
