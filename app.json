@@ -12,7 +12,7 @@
       "supportsTablet": false
     },
     "android": {
-      "package": "com.pawsnplay.app",
+      "package": "com.pawsnplay.com",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
