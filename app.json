@@ -1,17 +1,22 @@
 {
   "expo": {
-    "name": "PawsNPlay",
+    "name": "Paws N' Play",
     "slug": "pawsnplay",
     "version": "1.0.0",
     "scheme": "pawsnplay",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
+    "icon": "./assets/images/icon.png",
     "ios": {
       "bundleIdentifier": "com.pawsnplay.app",
       "supportsTablet": false
     },
     "android": {
-      "package": "com.pawsnplay.app"
+      "package": "com.pawsnplay.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      }
     },
     "web": {
       "output": "single"
